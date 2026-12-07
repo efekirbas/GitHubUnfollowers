@@ -15,6 +15,7 @@ export interface SearchingProps {
   handleScanFilter: (e: React.ChangeEvent<HTMLInputElement>) => void;
   toggleUser: (checked: boolean, user: UserNode) => void;
   onRetryScan: () => void;
+  onOpenSettings?: () => void;
   UserCheckIcon: React.FC;
   UserUncheckIcon: React.FC;
 }
@@ -27,6 +28,7 @@ export const Searching = ({
   handleScanFilter,
   toggleUser,
   onRetryScan,
+  onOpenSettings,
   UserCheckIcon,
   UserUncheckIcon,
 }: SearchingProps) => {
@@ -246,6 +248,15 @@ export const Searching = ({
             <span className='stat-label'>Selected</span>
             <span className='stat-value iu-tabular stat-value--accent'>{state.selectedResults.length}</span>
           </div>
+          {onOpenSettings && (
+            <button
+              type='button'
+              className='iu-btn iu-btn--secondary iu-btn--sm iu-btn--full sidebar-whitelist-btn'
+              onClick={onOpenSettings}
+            >
+              Manage whitelist (JSON)
+            </button>
+          )}
         </div>
 
         {isScanning && (

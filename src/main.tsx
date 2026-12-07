@@ -24,6 +24,7 @@ import { NotSearching } from './components/NotSearching';
 import { State } from './model/state';
 import { Searching } from './components/Searching';
 import { Toolbar } from './components/Toolbar';
+import { SettingMenu } from './components/SettingMenu';
 import { Unfollowing } from './components/Unfollowing';
 import { Timings } from './model/timings';
 import { loadWhitelist, saveWhitelist } from './utils/whitelist-manager';
@@ -233,9 +234,11 @@ function App() {
   const onWhitelistUpdate = (updatedWhitelist: readonly UserNode[]) => {
     saveWhitelist(updatedWhitelist);
     if (state.status === 'scanning') {
+      const whiteIds = new Set(updatedWhitelist.map(u => u.id.toLowerCase()));
       setState({
         ...state,
         whitelistedResults: updatedWhitelist,
+        selectedResults: state.selectedResults.filter(s => !whiteIds.has(s.id.toLowerCase())),
       });
     }
   };
@@ -405,6 +408,7 @@ function App() {
           setState={setState}
           scanningPaused={scanningPaused}
           onRetryScan={onRetryScan}
+          onOpenSettings={() => setSettingMenuOpen(true)}
           UserCheckIcon={UserCheckIcon}
           UserUncheckIcon={UserUncheckIcon}
         />
@@ -434,16 +438,21 @@ function App() {
           isActiveProcess={isActiveProcess}
           toggleAllUsers={toggleAllUsers}
           toggleCurrentePageUsers={toggleCurrentePageUsers}
-          setTimings={setTimings}
-          currentTimings={timings}
-          whitelistedUsers={currentWhitelisted}
-          onWhitelistUpdate={onWhitelistUpdate}
-          settingMenuOpen={settingMenuOpen}
-          setSettingMenuOpen={setSettingMenuOpen}
+          onOpenSettings={() => setSettingMenuOpen(true)}
           onNotify={showToast}
         />
 
         {markup}
+
+        {settingMenuOpen && (
+          <SettingMenu
+            setSettingState={setSettingMenuOpen}
+            currentTimings={timings}
+            setTimings={setTimings}
+            whitelistedUsers={currentWhitelisted}
+            onWhitelistUpdate={onWhitelistUpdate}
+          />
+        )}
 
         {toast.show && (
           <Toast

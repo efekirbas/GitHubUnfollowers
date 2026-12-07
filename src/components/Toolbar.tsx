@@ -1,12 +1,9 @@
 import React, { ChangeEvent } from 'react';
 import { State } from '../model/state';
 import { assertUnreachable, copyListToClipboard, getCurrentPageUnfollowers, getUsersForDisplay } from '../utils/utils';
-import { SettingMenu } from './SettingMenu';
 import { SettingIcon } from './icons/SettingIcon';
 import { CloseIcon, CopyIcon, SearchIcon } from './icons/ActionIcons';
-import { Timings } from '../model/timings';
 import { Logo } from './icons/Logo';
-import { UserNode } from '../model/user';
 
 interface ToolBarProps {
   isActiveProcess: boolean;
@@ -14,12 +11,7 @@ interface ToolBarProps {
   setState: (state: State) => void;
   toggleAllUsers: (e: ChangeEvent<HTMLInputElement>) => void;
   toggleCurrentePageUsers: (e: ChangeEvent<HTMLInputElement>) => void;
-  currentTimings: Timings;
-  setTimings: (timings: Timings) => void;
-  whitelistedUsers: readonly UserNode[];
-  onWhitelistUpdate: (users: readonly UserNode[]) => void;
-  settingMenuOpen: boolean;
-  setSettingMenuOpen: (open: boolean) => void;
+  onOpenSettings: () => void;
   onNotify: (text: string, style?: 'success' | 'error' | 'warning' | 'info') => void;
 }
 
@@ -29,12 +21,7 @@ export const Toolbar = ({
   setState,
   toggleAllUsers,
   toggleCurrentePageUsers,
-  currentTimings,
-  setTimings,
-  whitelistedUsers,
-  onWhitelistUpdate,
-  settingMenuOpen,
-  setSettingMenuOpen,
+  onOpenSettings,
   onNotify,
 }: ToolBarProps) => {
   const displayedUsers =
@@ -193,6 +180,8 @@ export const Toolbar = ({
                 <CopyIcon />
                 <span>Copy list</span>
               </button>
+
+              <SettingIcon onClickLogo={onOpenSettings} />
             </>
           )}
 
@@ -205,21 +194,11 @@ export const Toolbar = ({
               >
                 Exit to GitHub
               </button>
-              <SettingIcon onClickLogo={() => setSettingMenuOpen(true)} />
+              <SettingIcon onClickLogo={onOpenSettings} />
             </>
           )}
         </div>
       </div>
-
-      {settingMenuOpen && (
-        <SettingMenu
-          setSettingState={setSettingMenuOpen}
-          currentTimings={currentTimings}
-          setTimings={setTimings}
-          whitelistedUsers={whitelistedUsers}
-          onWhitelistUpdate={onWhitelistUpdate}
-        />
-      )}
     </header>
   );
 };
