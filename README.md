@@ -25,9 +25,9 @@ This version works on github.com and reads your followers/following pages in you
 
 5. Paste the code and you'll see this interface:
 
-    <img src="./assets/initial.png" alt="Initial screen" />
+<img width="1917" height="852" alt="image" src="https://github.com/user-attachments/assets/b24ae554-de47-45ea-9d9e-f0e93e635f5e" />
 
-6. Click "RUN" to start scanning
+6. Click "Start Scan" to start scanning
 
 7. After scanning completes, you'll see the results:
 
