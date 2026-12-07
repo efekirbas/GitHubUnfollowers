@@ -5,236 +5,1488 @@
   <meta charset="utf-8" />
   <meta name="google-site-verification" content="1xWTL9GsVehj53Mtymtb0oI0csOm-fOOo1C4YwpJl0o" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GitHub Unfollowers</title>
-  <meta name="description" content="See who doesn't follow you back on GitHub" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>GitHub Unfollowers — Inspect Non-Followers Locally</title>
+  <meta name="description" content="Copy-and-run browser console tool to see who does not follow you back on GitHub, maintain a local whitelist, and unfollow in controlled batches." />
+  <meta property="og:title" content="GitHub Unfollowers" />
+  <meta property="og:description" content="Inspect non-followers on GitHub directly inside your browser session with a local whitelist and configurable batch delays." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%2311151d' stroke='%232c3342' stroke-width='2'/%3E%3Ccircle cx='32' cy='21' r='8.5' fill='%23333d4f'/%3E%3Cellipse cx='32' cy='43' rx='13' ry='10.5' fill='%23333d4f'/%3E%3Crect x='43' y='20' width='11' height='3.5' rx='1.75' fill='%2322d3ee'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0b0c;
-      --fg: #f3f3f4;
-      --muted: #b5b5b8;
-      --chip: #161617;
-      --accent: #00e4ff;
-      --btn: #2a2a2e;
-      --btn-fg: #e7e7ea;
-      --btn-hover: #34343a
+      --bg-deep: #07090d;
+      --bg-canvas: #0b0e14;
+      --bg-surface: #11151d;
+      --bg-elevated: #181d27;
+      --bg-raised: #202736;
+
+      --border-subtle: rgba(238, 240, 245, 0.08);
+      --border-default: rgba(238, 240, 245, 0.13);
+      --border-strong: rgba(238, 240, 245, 0.22);
+
+      --text-primary: #eef0f5;
+      --text-secondary: #a3a9b8;
+      --text-muted: #848da2;
+
+      --accent-solid: #22d3ee;
+      --accent-hover: #47def5;
+      --accent-ink: #38e2f7;
+      --accent-on: #07090d;
+      --accent-soft: rgba(34, 211, 238, 0.1);
+      --accent-border: rgba(34, 211, 238, 0.28);
+
+      --status-positive: #34d399;
+      --status-positive-soft: rgba(52, 211, 153, 0.12);
+      --status-positive-border: rgba(52, 211, 153, 0.28);
+      --status-danger: #f87171;
+      --status-danger-soft: rgba(248, 113, 113, 0.12);
+      --status-danger-border: rgba(248, 113, 113, 0.28);
+      --status-warning: #fbbf24;
+
+      --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 140ms;
+      --t-base: 180ms;
     }
 
-    * {
-      box-sizing: border-box
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
       margin: 0;
-      background: var(--bg);
-      color: var(--fg)
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
     }
 
-    .container {
-      max-width: 860px;
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-solid);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-solid);
+      color: var(--accent-on);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: top var(--t-fast) var(--ease-out);
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 56px 24px;
+      padding: 0 clamp(16px, 4vw, 32px);
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 64px;
+      background-color: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      height: 100%;
       display: flex;
-      flex-direction: column;
-      align-items: center
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 20px
+      gap: 12px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
     }
 
-    .logo {
-      position: relative;
-      width: 42px;
-      height: 42px;
-      flex-shrink: 0
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: block;
     }
 
-    .logo:before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: #111
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
     }
 
-    .logo .head {
-      position: absolute;
-      width: 11.86px;
-      height: 11.86px;
-      left: 15.08px;
-      top: 7.68px;
-      border-radius: 50%;
-      background: #222
-    }
-
-    .logo .body {
-      position: absolute;
-      width: 18.04px;
-      height: 15.68px;
-      left: 12.01px;
-      top: 20.94px;
-      border-radius: 50%;
-      background: #222
-    }
-
-    .logo .dash {
-      position: absolute;
-      width: 7.83px;
-      height: 2.37px;
-      left: 28.86px;
-      top: 13.29px;
-      border-radius: 1.19px;
-      background: var(--accent, #0ff)
-    }
-
-    h1 {
-      font-size: 28px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: .2px
-    }
-
-    .subtitle {
-      color: var(--muted);
-      margin-top: 6px
-    }
-
-    .code-wrap {
-      width: 100%;
-      background: var(--chip);
-      border-radius: 14px;
-      padding: 8px 12px;
+    .header-nav {
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06)
     }
 
-    .code {
-      flex: 1;
-      max-height: 84px;
-      overflow: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      line-height: 1.4;
-      color: #d1d1d4;
-      white-space: pre
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
     }
 
-    .actions {
-      margin: 22px 0 10px 0;
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+    }
+
+    /* Hero Workbench */
+    .hero {
+      padding: clamp(40px, 7vw, 72px) 0 clamp(48px, 7vw, 80px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+      gap: clamp(28px, 5vw, 56px);
+      align-items: start;
+    }
+
+    .hero-copy {
+      padding-top: 8px;
+    }
+
+    .context-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-ink);
+      flex-shrink: 0;
+    }
+
+    .status-dot--error {
+      background-color: var(--status-danger);
+    }
+
+    .status-dot--ready {
+      background-color: var(--status-positive);
+    }
+
+    h1 {
+      margin: 0 0 16px 0;
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 50ch;
+      text-wrap: pretty;
+    }
+
+    .hero-actions {
       display: flex;
-      gap: 12px;
       flex-wrap: wrap;
-      justify-content: center
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
     }
 
-    .btn {
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background-color: var(--accent-solid);
+      color: var(--accent-on);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: background-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.is-copied {
+      background-color: var(--status-positive);
+      color: var(--accent-on);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .copy-feedback {
+      min-height: 22px;
+      margin-bottom: 20px;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-feedback--success {
+      color: var(--status-positive);
+    }
+
+    .copy-feedback--error {
+      color: var(--status-danger);
+    }
+
+    .keycap-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+      gap: 12px 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .keycap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .keycap-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .keycap-combo {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    /* Workbench Panel (Right Column) */
+    .workbench-bezel {
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 4px;
+    }
+
+    .workbench-core {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .workbench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .tab-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .tab-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: none;
+      border-radius: var(--radius-xs);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .workbench-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      background-color: var(--bg-raised);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .panel-body {
+      padding: 16px;
+      background-color: var(--bg-deep);
+    }
+
+    .panel-body[hidden] {
+      display: none;
+    }
+
+    /* Bundle Code Viewport */
+    .code-viewport {
+      position: relative;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-canvas);
+    }
+
+    .code-pre {
+      margin: 0;
+      padding: 16px;
+      height: 268px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      scrollbar-color: var(--bg-raised) var(--bg-canvas);
+      scrollbar-width: thin;
+    }
+
+    .code-pre::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .code-pre::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+
+    .code-pre::-webkit-scrollbar-thumb {
+      background: var(--bg-raised);
+      border-radius: 4px;
+    }
+
+    .code-pre.is-expanded {
+      height: 400px;
+    }
+
+    .code-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .bundle-error-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--status-danger-soft);
+      border: 1px solid var(--status-danger-border);
+      color: var(--status-danger);
+      font-size: 0.8125rem;
+    }
+
+    .bundle-error-box[hidden] {
+      display: none;
+    }
+
+    /* Interactive App Preview Panel */
+    .preview-frame {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .preview-search {
+      flex: 1;
+      min-width: 140px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+    }
+
+    .preview-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .preview-tab {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-tab[aria-pressed="true"] {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .preview-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preview-row:last-child {
+      border-bottom: none;
+    }
+
+    .preview-user {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--btn);
-      color: var(--btn-fg);
-      border: none;
-      border-radius: 16px;
-      padding: 16px 28px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 16px;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, .3)
+      min-width: 0;
     }
 
-    .btn:hover {
-      background: var(--btn-hover)
+    .preview-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      flex-shrink: 0;
     }
 
-    .btn svg {
+    .preview-handle {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-note {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+    }
+
+    .preview-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .preview-toggle {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+    }
+
+    .preview-toggle:hover {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .preview-toggle[aria-pressed="true"] {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .preview-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Section Layout */
+    .section {
+      padding: clamp(48px, 6vw, 72px) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+
+    /* Sequential Steps */
+    .steps-track {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .step-cell {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .step-cell:last-child {
+      border-right: none;
+    }
+
+    .step-index {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      padding: 2px 6px;
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .mobile-callout {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .mobile-callout svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--text-muted);
+    }
+
+    .mobile-callout a {
+      color: var(--accent-ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Split Architecture & Capabilities */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(28px, 5vw, 56px);
+      align-items: start;
+    }
+
+    .architecture-list {
+      margin: 20px 0 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .architecture-item {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.875rem;
+    }
+
+    .arch-key {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .arch-val {
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .capability-rows {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .cap-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cap-row:last-child {
+      border-bottom: none;
+    }
+
+    .cap-icon {
       width: 20px;
-      height: 20px
+      height: 20px;
+      margin-top: 2px;
+      color: var(--text-muted);
+      flex-shrink: 0;
     }
 
-    .hint {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 6px;
-      text-align: center
+    .cap-title {
+      margin: 0 0 4px 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-primary);
     }
 
-    @media (max-width: 480px) {
-      .container {
-        padding: 32px 16px;
-      }
+    .cap-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
 
-      .brand {
-        flex-direction: column;
-        text-align: center;
+    /* Footer */
+    .site-footer {
+      padding: 28px 0 40px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 920px) {
+      .hero-grid,
+      .split-grid {
+        grid-template-columns: 1fr;
       }
 
       h1 {
-        font-size: 24px;
+        max-width: none;
+      }
+
+      .steps-track {
+        grid-template-columns: 1fr;
+      }
+
+      .step-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .step-cell:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+
+      .keycap-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .architecture-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .header-nav .hide-xs {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .btn-primary,
+      .btn-secondary,
+      .nav-link,
+      .tab-btn,
+      .mini-btn,
+      .preview-toggle,
+      .skip-link {
+        transition: none;
+      }
+
+      .btn-primary:active:not(:disabled),
+      .btn-secondary:active:not(:disabled) {
+        transform: none;
       }
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
-    <div class="brand">
-      <div class="logo" aria-label="logo">
-        <span class="head"></span>
-        <span class="body"></span>
-        <span class="dash"></span>
-      </div>
-      <div>
-        <h1>GitHub Unfollowers</h1>
-        <div class="subtitle">To run the tool, while on the github.com page, paste this code into the developer console.
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="GitHub Unfollowers home">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="30.5" fill="#11151d" stroke="rgba(238,240,245,0.14)" stroke-width="1.5" />
+          <circle cx="32" cy="21" r="8.5" fill="#2c3547" />
+          <ellipse cx="32" cy="43" rx="13" ry="10.5" fill="#2c3547" />
+          <rect x="43" y="20" width="11" height="3.5" rx="1.75" fill="#22d3ee" />
+        </svg>
+        <span class="brand-name">GitHub Unfollowers</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a class="nav-link hide-xs" href="#guide">How to run</a>
+        <a class="nav-link hide-xs" href="#safeguards">Architecture</a>
+        <a class="nav-link" href="https://github.com/efekirbas/GitHubUnfollowers" target="_blank" rel="noreferrer">
+          Repository
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <div class="context-tag" id="bundleBadge">
+            <span class="status-dot" id="bundleStatusDot" aria-hidden="true"></span>
+            <span id="bundleStatusText">Loading console script…</span>
+          </div>
+
+          <h1>See who does not follow you back on GitHub</h1>
+          <p class="hero-lead">
+            Copy the standalone bundle, paste it into your developer console while signed in on github.com, protect accounts in a local whitelist, and unfollow selected users directly in your browser.
+          </p>
+
+          <div class="hero-actions">
+            <button id="copyBtn" class="btn-primary" type="button">
+              <svg id="copyBtnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copyBtnText">Copy script</span>
+            </button>
+            <a class="btn-secondary" href="#guide">
+              Read console steps
+            </a>
+          </div>
+
+          <div id="copyFeedback" class="copy-feedback" role="status" aria-live="polite">
+            Runs strictly inside your active github.com tab. Nothing executes on this page.
+          </div>
+
+          <div class="keycap-strip">
+            <div class="keycap-item">
+              <span class="keycap-label">Windows / Linux console</span>
+              <span class="keycap-combo">
+                <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd>
+              </span>
+            </div>
+            <div class="keycap-item">
+              <span class="keycap-label">macOS console</span>
+              <span class="keycap-combo">
+                <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>I</kbd>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="workbench-bezel" aria-label="Script bundle and tool preview">
+          <div class="workbench-core">
+            <div class="workbench-bar">
+              <div class="tab-strip" role="tablist" aria-label="Workbench view">
+                <button id="tabCode" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panelCode">
+                  Console bundle
+                </button>
+                <button id="tabPreview" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelPreview">
+                  Tool preview
+                </button>
+              </div>
+
+              <div class="workbench-meta">
+                <span id="bundleSizeMeta">dist.js</span>
+                <button id="expandCodeBtn" class="mini-btn" type="button">Expand</button>
+              </div>
+            </div>
+
+            <div id="panelCode" class="panel-body" role="tabpanel" aria-labelledby="tabCode">
+              <div id="bundleErrorBox" class="bundle-error-box" hidden>
+                <span id="bundleErrorText">Could not load the script bundle.</span>
+                <button id="retryBundleBtn" class="mini-btn" type="button">Retry</button>
+              </div>
+
+              <div class="code-viewport">
+                <pre id="code" class="code-pre" tabindex="0" aria-label="Preview of dist.js console script">Fetching compiled bundle…</pre>
+              </div>
+
+              <div class="code-footer">
+                <span>Previewing the first 5,000 characters · Copy button loads full bundle</span>
+                <button id="selectPreviewBtn" class="mini-btn" type="button">Select text</button>
+              </div>
+            </div>
+
+            <div id="panelPreview" class="panel-body" role="tabpanel" aria-labelledby="tabPreview" hidden>
+              <div class="preview-frame">
+                <div class="preview-header">
+                  <input id="previewSearch" class="preview-search" type="search" placeholder="Filter preview handles" aria-label="Filter preview handles" />
+                  <div class="preview-tabs" role="group" aria-label="Preview list tab">
+                    <button id="previewTabNonWhite" class="preview-tab" type="button" aria-pressed="true">Non-whitelisted</button>
+                    <button id="previewTabWhite" class="preview-tab" type="button" aria-pressed="false">Whitelisted</button>
+                  </div>
+                </div>
+
+                <div id="previewList" class="preview-list"></div>
+              </div>
+
+              <div class="preview-caption">
+                <span>Interactive preview with sample handles</span>
+                <span id="previewCounts">3 shown · 1 whitelisted</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
+
+    <section id="guide" class="section">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Run it in three steps</h2>
+          <p class="section-sub">
+            Works on Chromium and Firefox desktop browsers without extensions or OAuth tokens.
+          </p>
+        </div>
+
+        <div class="steps-track">
+          <div class="step-cell">
+            <span class="step-index">01</span>
+            <h3 class="step-title">Copy the script bundle</h3>
+            <p class="step-desc">
+              Use <span class="inline-code">Copy script</span> above to place the compiled <span class="inline-code">dist.js</span> bundle onto your clipboard.
+            </p>
+          </div>
+
+          <div class="step-cell">
+            <span class="step-index">02</span>
+            <h3 class="step-title">Open DevTools on github.com</h3>
+            <p class="step-desc">
+              Sign in to your GitHub account, then open the browser Console. Chrome and Edge may ask you to type <span class="inline-code">allow pasting</span> once before pasting.
+            </p>
+          </div>
+
+          <div class="step-cell">
+            <span class="step-index">03</span>
+            <h3 class="step-title">Paste and start scanning</h3>
+            <p class="step-desc">
+              Press Enter to mount the tool over the tab. Scan your lists, click any account's whitelist toggle to protect it, and unfollow selected accounts.
+            </p>
+          </div>
+        </div>
+
+        <div class="mobile-callout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <path d="M11 18h2" />
+          </svg>
+          <div>
+            <strong>Android mobile usage:</strong> Open <span class="inline-code">github.com</span> inside <a href="https://github.com/liriliri/eruda-android/releases/" target="_blank" rel="noreferrer">Eruda Android Browser</a>, tap the Eruda console button, and paste the copied script there.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="safeguards" class="section">
+      <div class="shell split-grid">
+        <div>
+          <h2>Local execution details</h2>
+          <p class="section-sub" style="margin-top: 12px;">
+            Everything happens in the active browser tab against your existing GitHub session. No credentials leave your machine.
+          </p>
+
+          <ul class="architecture-list">
+            <li class="architecture-item">
+              <span class="arch-key">Session scope</span>
+              <span class="arch-val">Reads <span class="inline-code">/{user}?tab=following</span> and <span class="inline-code">/{user}?tab=followers</span> using same-origin <span class="inline-code">fetch</span>.</span>
+            </li>
+            <li class="architecture-item">
+              <span class="arch-key">Unfollow action</span>
+              <span class="arch-val">Submits GitHub's native CSRF-protected <span class="inline-code">POST /users/unfollow</span> request only for checked rows.</span>
+            </li>
+            <li class="architecture-item">
+              <span class="arch-key">Local storage</span>
+              <span class="arch-val">Persists your protected accounts in <span class="inline-code">localStorage</span> under <span class="inline-code">iu_whitelisted-results</span>.</span>
+            </li>
+            <li class="architecture-item">
+              <span class="arch-key">External traffic</span>
+              <span class="arch-val">Zero third-party analytics, proxies, or external API servers.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="capability-rows">
+          <div class="cap-row">
+            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <div>
+              <h3 class="cap-title">Non-follower &amp; mutual filtering</h3>
+              <p class="cap-text">Cross-references following and followers pages, with instant username search and paginated batches of 50 accounts.</p>
+            </div>
+          </div>
+
+          <div class="cap-row">
+            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <div>
+              <h3 class="cap-title">Persistent whitelist with JSON backup</h3>
+              <p class="cap-text">Protect accounts with one click, export backups to JSON, and restore using either merge or replace mode.</p>
+            </div>
+          </div>
+
+          <div class="cap-row">
+            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" />
+            </svg>
+            <div>
+              <h3 class="cap-title">Configurable pacing &amp; action log</h3>
+              <p class="cap-text">Customize search and unfollow timing intervals inside Settings and review a per-account success or failure log after each run.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>GitHub Unfollowers · Not affiliated with or endorsed by GitHub</span>
+      <div class="footer-links">
+        <a href="https://github.com/efekirbas/GitHubUnfollowers/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+        <a href="https://github.com/efekirbas/GitHubUnfollowers" target="_blank" rel="noreferrer">Source on GitHub</a>
+      </div>
     </div>
-    <div class="code-wrap">
-      <div id="code" class="code"></div>
-    </div>
-    <div class="actions">
-      <button id="copyBtn" class="btn" title="Copy code">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M16 1H4a2 2 0 0 0-2 2v12h2V3h12V1z" />
-          <path d="M20 5H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h12v14z" />
-        </svg>
-        Copy code
-      </button>
-    </div>
-  </div>
+  </footer>
+
   <script>
     const bundlePath = "dist/dist.js";
-    async function getBundle() {
-      const res = await fetch(bundlePath + '?t=' + Date.now());
-      if (!res.ok) throw new Error('Failed to load bundle: ' + res.status);
-      return await res.text();
-    }
-    (async () => {
-      try {
-        const text = await getBundle();
-        const display = text.slice(0, 5000);
-        document.getElementById('code').textContent = display;
-      } catch (e) {
-        document.getElementById('code').textContent = 'Failed to load bundle';
-      }
+    let cachedBundleText = null;
 
-    })();
-    document.getElementById('copyBtn').addEventListener('click', async () => {
+    const copyBtn = document.getElementById("copyBtn");
+    const copyBtnText = document.getElementById("copyBtnText");
+    const copyFeedback = document.getElementById("copyFeedback");
+    const codeEl = document.getElementById("code");
+    const bundleStatusDot = document.getElementById("bundleStatusDot");
+    const bundleStatusText = document.getElementById("bundleStatusText");
+    const bundleSizeMeta = document.getElementById("bundleSizeMeta");
+    const bundleErrorBox = document.getElementById("bundleErrorBox");
+    const bundleErrorText = document.getElementById("bundleErrorText");
+    const retryBundleBtn = document.getElementById("retryBundleBtn");
+    const expandCodeBtn = document.getElementById("expandCodeBtn");
+    const selectPreviewBtn = document.getElementById("selectPreviewBtn");
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    async function getBundle(forceReload) {
+      if (!forceReload && cachedBundleText !== null) {
+        return cachedBundleText;
+      }
+      const res = await fetch(bundlePath + "?t=" + Date.now());
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status + " while loading bundle");
+      }
+      const text = await res.text();
+      cachedBundleText = text;
+      return text;
+    }
+
+    async function loadPreview(forceReload) {
+      bundleErrorBox.hidden = true;
+      bundleStatusDot.className = "status-dot";
+      bundleStatusText.textContent = "Loading console script…";
+
       try {
-        const text = await getBundle();
-        await navigator.clipboard.writeText(text);
-        alert('Script copied to clipboard!');
+        const text = await getBundle(forceReload);
+        const kbLabel = formatBytes(new Blob([text]).size);
+        codeEl.textContent = text.slice(0, 5000);
+        bundleStatusDot.className = "status-dot status-dot--ready";
+        bundleStatusText.textContent = "Bundle ready · " + kbLabel;
+        bundleSizeMeta.textContent = "dist.js · " + kbLabel;
+        copyBtn.disabled = false;
       } catch (e) {
-        console.error(e);
-        alert('Failed to copy: ' + e.message);
+        codeEl.textContent = "Bundle unavailable. Build dist/dist.js or retry loading.";
+        bundleStatusDot.className = "status-dot status-dot--error";
+        bundleStatusText.textContent = "Bundle failed to load";
+        bundleSizeMeta.textContent = "dist.js · unavailable";
+        bundleErrorText.textContent = "Could not load bundle: " + (e && e.message ? e.message : "Unknown error");
+        bundleErrorBox.hidden = false;
+      }
+    }
+
+    let copyResetTimer = null;
+    copyBtn.addEventListener("click", async () => {
+      copyBtn.disabled = true;
+      copyBtnText.textContent = "Copying…";
+      try {
+        const text = await getBundle(false);
+        await navigator.clipboard.writeText(text);
+        copyBtn.classList.add("is-copied");
+        copyBtnText.textContent = "Copied to clipboard";
+        copyFeedback.className = "copy-feedback copy-feedback--success";
+        copyFeedback.textContent = "Full script copied. Open github.com, open Console, paste, and press Enter.";
+
+        if (copyResetTimer) clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          copyBtn.classList.remove("is-copied");
+          copyBtnText.textContent = "Copy script";
+        }, 2400);
+      } catch (e) {
+        copyFeedback.className = "copy-feedback copy-feedback--error";
+        copyFeedback.textContent = "Clipboard write failed: " + (e && e.message ? e.message : "Check browser clipboard permissions");
+        copyBtnText.textContent = "Copy script";
+      } finally {
+        copyBtn.disabled = false;
       }
     });
+
+    retryBundleBtn.addEventListener("click", () => {
+      loadPreview(true);
+    });
+
+    expandCodeBtn.addEventListener("click", () => {
+      const expanded = codeEl.classList.toggle("is-expanded");
+      expandCodeBtn.textContent = expanded ? "Collapse" : "Expand";
+    });
+
+    selectPreviewBtn.addEventListener("click", () => {
+      const range = document.createRange();
+      range.selectNodeContents(codeEl);
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      copyFeedback.className = "copy-feedback";
+      copyFeedback.textContent = "Preview text selected. Use Copy script above for the complete bundle.";
+    });
+
+    // Workbench tab switcher
+    const tabCode = document.getElementById("tabCode");
+    const tabPreview = document.getElementById("tabPreview");
+    const panelCode = document.getElementById("panelCode");
+    const panelPreview = document.getElementById("panelPreview");
+
+    function activateWorkbenchTab(mode) {
+      const showCode = mode === "code";
+      tabCode.setAttribute("aria-selected", String(showCode));
+      tabPreview.setAttribute("aria-selected", String(!showCode));
+      panelCode.hidden = !showCode;
+      panelPreview.hidden = showCode;
+      expandCodeBtn.disabled = !showCode;
+    }
+
+    tabCode.addEventListener("click", () => activateWorkbenchTab("code"));
+    tabPreview.addEventListener("click", () => activateWorkbenchTab("preview"));
+
+    // Interactive Tool Preview (explicitly labeled sample data)
+    const sampleAccounts = [
+      { id: "1", username: "mira-solis", initials: "MS", status: "Does not follow back", whitelisted: false },
+      { id: "2", username: "kenji-tanaka", initials: "KT", status: "Does not follow back", whitelisted: false },
+      { id: "3", username: "claire-dubois", initials: "CD", status: "Does not follow back", whitelisted: false },
+      { id: "4", username: "dev-mentor", initials: "DM", status: "Protected in whitelist", whitelisted: true }
+    ];
+    let previewFilterTab = "non_whitelisted";
+    let previewSearchTerm = "";
+
+    const previewList = document.getElementById("previewList");
+    const previewSearch = document.getElementById("previewSearch");
+    const previewTabNonWhite = document.getElementById("previewTabNonWhite");
+    const previewTabWhite = document.getElementById("previewTabWhite");
+    const previewCounts = document.getElementById("previewCounts");
+
+    function renderPreview() {
+      const targetWhite = previewFilterTab === "whitelisted";
+      const q = previewSearchTerm.trim().toLowerCase();
+      const filtered = sampleAccounts.filter((item) => {
+        if (item.whitelisted !== targetWhite) return false;
+        if (q && !item.username.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const whiteCount = sampleAccounts.filter((item) => item.whitelisted).length;
+      previewCounts.textContent = filtered.length + " shown · " + whiteCount + " whitelisted";
+      previewList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "preview-row";
+        empty.innerHTML = "<span class='preview-note'>No sample handles match the current filter</span>";
+        previewList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((acc) => {
+        const row = document.createElement("div");
+        row.className = "preview-row";
+
+        const userBox = document.createElement("div");
+        userBox.className = "preview-user";
+
+        const avatar = document.createElement("span");
+        avatar.className = "preview-avatar";
+        avatar.textContent = acc.initials;
+        avatar.setAttribute("aria-hidden", "true");
+
+        const textWrap = document.createElement("div");
+        textWrap.style.minWidth = "0";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "preview-handle";
+        nameEl.textContent = "@" + acc.username;
+
+        const noteEl = document.createElement("div");
+        noteEl.className = "preview-note";
+        noteEl.textContent = acc.whitelisted ? "Protected in whitelist" : "Does not follow back";
+
+        textWrap.appendChild(nameEl);
+        textWrap.appendChild(noteEl);
+        userBox.appendChild(avatar);
+        userBox.appendChild(textWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "preview-row-actions";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "preview-toggle";
+        toggleBtn.setAttribute("aria-pressed", String(acc.whitelisted));
+        toggleBtn.textContent = acc.whitelisted ? "Whitelisted" : "Whitelist";
+        toggleBtn.addEventListener("click", () => {
+          acc.whitelisted = !acc.whitelisted;
+          renderPreview();
+        });
+
+        actions.appendChild(toggleBtn);
+        row.appendChild(userBox);
+        row.appendChild(actions);
+        previewList.appendChild(row);
+      });
+    }
+
+    previewTabNonWhite.addEventListener("click", () => {
+      previewFilterTab = "non_whitelisted";
+      previewTabNonWhite.setAttribute("aria-pressed", "true");
+      previewTabWhite.setAttribute("aria-pressed", "false");
+      renderPreview();
+    });
+
+    previewTabWhite.addEventListener("click", () => {
+      previewFilterTab = "whitelisted";
+      previewTabNonWhite.setAttribute("aria-pressed", "false");
+      previewTabWhite.setAttribute("aria-pressed", "true");
+      renderPreview();
+    });
+
+    previewSearch.addEventListener("input", (e) => {
+      previewSearchTerm = e.target.value || "";
+      renderPreview();
+    });
+
+    renderPreview();
+    loadPreview(false);
   </script>
 </body>
 

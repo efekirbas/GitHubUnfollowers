@@ -1,22 +1,45 @@
-// Colors
-$clr-red: #ac2626;
-$clr-green: #56d756;
-$clr-cyan: #00ffff;
-$clr-white: #ffffff;
-$clr-black: #111111;
-$clr-gray: #222222;
-$clr-border: #333333;
+// Dark Ink Token System
+$bg-deep: #07090d;
+$bg-canvas: #0b0e14;
+$bg-surface: #11151d;
+$bg-elevated: #181d27;
+$bg-raised: #202736;
 
-// Background Colors
-$bg-primary: $clr-black; // Main background color
-$bg-secondary: $clr-gray; // Secondary background color
+$border-subtle: rgba(238, 240, 245, 0.08);
+$border-default: rgba(238, 240, 245, 0.13);
+$border-strong: rgba(238, 240, 245, 0.22);
 
-// Sizes
-$size-small: 0.5rem;
-$size-medium: 1rem;
-$size-large: 1.5rem;
-$size-xlarge: 2rem;
+$text-primary: #eef0f5;
+$text-secondary: #a3a9b8;
+$text-muted: #848da2;
 
-// Borders
-$border-radius: 8px;
-$border-color: $clr-border;
+$accent-solid: #22d3ee;
+$accent-hover: #47def5;
+$accent-ink: #38e2f7;
+$accent-on: #07090d;
+$accent-soft: rgba(34, 211, 238, 0.12);
+$accent-border: rgba(34, 211, 238, 0.28);
+
+$status-positive: #34d399;
+$status-positive-soft: rgba(52, 211, 153, 0.12);
+$status-positive-border: rgba(52, 211, 153, 0.28);
+
+$status-danger: #dc2626;
+$status-danger-hover: #b91c1c;
+$status-danger-text: #f87171;
+$status-danger-soft: rgba(248, 113, 113, 0.12);
+$status-danger-border: rgba(248, 113, 113, 0.28);
+
+$status-warning: #fbbf24;
+$status-warning-soft: rgba(251, 191, 36, 0.1);
+$status-warning-border: rgba(251, 191, 36, 0.26);
+
+$font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+$font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+$radius-xs: 4px;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);

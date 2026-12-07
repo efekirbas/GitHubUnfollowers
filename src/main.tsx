@@ -1,80 +1,103 @@
-import React, { ChangeEvent, useEffect, useState } from "react";
-import { render } from "react-dom";
-import "./styles.scss";
+import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
+// eslint-disable-next-line react/no-deprecated
+import { render } from 'react-dom';
+import './styles.scss';
 
-import { UserNode } from "./model/user";
-import { Toast } from "./components/Toast";
-import { UserCheckIcon } from "./components/icons/UserCheckIcon";
-import { UserUncheckIcon } from "./components/icons/UserUncheckIcon";
-import { DEFAULT_TIME_BETWEEN_SEARCH_CYCLES,
+import { UserNode } from './model/user';
+import { Toast } from './components/Toast';
+import { UserCheckIcon } from './components/icons/UserCheckIcon';
+import { UserUncheckIcon } from './components/icons/UserUncheckIcon';
+import {
+  DEFAULT_TIME_BETWEEN_SEARCH_CYCLES,
   DEFAULT_TIME_BETWEEN_UNFOLLOWS,
   DEFAULT_TIME_TO_WAIT_AFTER_FIVE_SEARCH_CYCLES,
-  DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS, GITHUB_HOSTNAME } from "./constants/constants";
+  DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS,
+  GITHUB_HOSTNAME,
+} from './constants/constants';
 import {
   assertUnreachable,
   getCurrentPageUnfollowers,
   getUsersForDisplay,
-} from "./utils/utils";
-import { scanGithubUsers, unfollowGithubUser } from "./utils/github";
-import { NotSearching } from "./components/NotSearching";
-import { State } from "./model/state";
-import { Searching } from "./components/Searching";
-import { Toolbar } from "./components/Toolbar";
-import { Unfollowing } from "./components/Unfollowing";
-import { Timings } from "./model/timings";
-import { loadWhitelist, saveWhitelist } from "./utils/whitelist-manager";
+} from './utils/utils';
+import { scanGithubUsers, unfollowGithubUser } from './utils/github';
+import { NotSearching } from './components/NotSearching';
+import { State } from './model/state';
+import { Searching } from './components/Searching';
+import { Toolbar } from './components/Toolbar';
+import { Unfollowing } from './components/Unfollowing';
+import { Timings } from './model/timings';
+import { loadWhitelist, saveWhitelist } from './utils/whitelist-manager';
 
-// pause
-let scanningPaused = false;
-
-function pauseScan() {
-  scanningPaused = !scanningPaused;
+interface ToastState {
+  readonly show: boolean;
+  readonly text?: string;
+  readonly style?: 'success' | 'error' | 'warning' | 'info';
 }
-
 
 function App() {
   const [state, setState] = useState<State>({
-    status: "initial",
+    status: 'initial',
   });
+  const [settingMenuOpen, setSettingMenuOpen] = useState(false);
+  const [scanningPaused, setScanningPaused] = useState(false);
+  const scanningPausedRef = useRef(false);
+  const [scanAttempt, setScanAttempt] = useState(0);
 
-  const [toast, setToast] = useState<{ readonly show: false } | { readonly show: true; readonly text: string }>({
+  const [toast, setToast] = useState<ToastState>({
     show: false,
   });
+  const toastTimerRef = useRef<number | null>(null);
 
-  //TODO FOR NEXT UPDATE SAVE THIS IN STORAGE
-  const [timings, setTimings] = useState<Timings>(
-    {
-      timeBetweenSearchCycles: DEFAULT_TIME_BETWEEN_SEARCH_CYCLES,
-      timeToWaitAfterFiveSearchCycles: DEFAULT_TIME_TO_WAIT_AFTER_FIVE_SEARCH_CYCLES,
-      timeBetweenUnfollows: DEFAULT_TIME_BETWEEN_UNFOLLOWS,
-      timeToWaitAfterFiveUnfollows: DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS,
+  const [timings, setTimings] = useState<Timings>({
+    timeBetweenSearchCycles: DEFAULT_TIME_BETWEEN_SEARCH_CYCLES,
+    timeToWaitAfterFiveSearchCycles: DEFAULT_TIME_TO_WAIT_AFTER_FIVE_SEARCH_CYCLES,
+    timeBetweenUnfollows: DEFAULT_TIME_BETWEEN_UNFOLLOWS,
+    timeToWaitAfterFiveUnfollows: DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS,
+  });
+
+  const showToast = (text: string, style: 'success' | 'error' | 'warning' | 'info' = 'info') => {
+    setToast({ show: true, text, style });
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
     }
-  );
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast({ show: false });
+    }, 3600);
+  };
 
+  const pauseScan = () => {
+    scanningPausedRef.current = !scanningPausedRef.current;
+    setScanningPaused(scanningPausedRef.current);
+  };
 
   let isActiveProcess: boolean;
   switch (state.status) {
-    case "initial":
+    case 'initial':
       isActiveProcess = false;
       break;
-    case "scanning":
-    case "unfollowing":
+    case 'scanning':
+      isActiveProcess = state.percentage < 100 && !state.scanError;
+      break;
+    case 'unfollowing':
       isActiveProcess = state.percentage < 100;
       break;
     default:
       assertUnreachable(state);
   }
 
-  const onScan = async () => {
-    if (state.status !== "initial") {
+  const onScan = () => {
+    if (state.status !== 'initial') {
       return;
     }
+    scanningPausedRef.current = false;
+    setScanningPaused(false);
     const whitelistedResults = loadWhitelist();
+    setScanAttempt(prev => prev + 1);
     setState({
-      status: "scanning",
+      status: 'scanning',
       page: 1,
-      searchTerm: "",
-      currentTab: "non_whitelisted",
+      searchTerm: '',
+      currentTab: 'non_whitelisted',
       percentage: 0,
       results: [],
       selectedResults: [],
@@ -89,33 +112,43 @@ function App() {
     });
   };
 
-  const handleScanFilter = (e: ChangeEvent<HTMLInputElement>) => {
-    if (state.status !== "scanning") {
+  const onRetryScan = () => {
+    if (state.status !== 'scanning') {
       return;
     }
-    if (state.selectedResults.length > 0) {
-      if (!confirm("Changing filter options will clear selected users")) {
-        // Force re-render. Bit of a hack but had an issue where the checkbox state was still
-        // changing in the UI even even when not confirming. So updating the state fixes this
-        // by synchronizing the checkboxes with the filter statuses in the state.
-        setState({ ...state });
-        return;
-      }
-    }
+    scanningPausedRef.current = false;
+    setScanningPaused(false);
+    setScanAttempt(prev => prev + 1);
     setState({
       ...state,
-      // Make sure to clear selected results when changing filter options. This is to avoid having
-      // users selected in the unfollow queue but not visible in the UI, which would be confusing.
+      percentage: 0,
+      results: [],
+      selectedResults: [],
+      scanError: undefined,
+    });
+  };
+
+  const handleScanFilter = (e: ChangeEvent<HTMLInputElement>) => {
+    if (state.status !== 'scanning') {
+      return;
+    }
+    const hadSelection = state.selectedResults.length > 0;
+    setState({
+      ...state,
+      page: 1,
       selectedResults: [],
       filter: {
         ...state.filter,
         [e.currentTarget.name]: e.currentTarget.checked,
       },
     });
+    if (hadSelection) {
+      showToast('Filter updated and previous selection cleared', 'info');
+    }
   };
 
   const handleUnfollowFilter = (e: ChangeEvent<HTMLInputElement>) => {
-    if (state.status !== "unfollowing") {
+    if (state.status !== 'unfollowing') {
       return;
     }
     setState({
@@ -128,10 +161,13 @@ function App() {
   };
 
   const toggleUser = (newStatus: boolean, user: UserNode) => {
-    if (state.status !== "scanning") {
+    if (state.status !== 'scanning') {
       return;
     }
     if (newStatus) {
+      if (state.selectedResults.some(s => s.id === user.id)) {
+        return;
+      }
       setState({
         ...state,
         selectedResults: [...state.selectedResults, user],
@@ -145,7 +181,7 @@ function App() {
   };
 
   const toggleAllUsers = (e: ChangeEvent<HTMLInputElement>) => {
-    if (state.status !== "scanning") {
+    if (state.status !== 'scanning') {
       return;
     }
     if (e.currentTarget.checked) {
@@ -167,9 +203,8 @@ function App() {
     }
   };
 
-  // it will work the same as toggleAllUsers, but it will select everyone on the current page.
   const toggleCurrentePageUsers = (e: ChangeEvent<HTMLInputElement>) => {
-    if (state.status !== "scanning") {
+    if (state.status !== 'scanning') {
       return;
     }
     if (e.currentTarget.checked) {
@@ -196,7 +231,7 @@ function App() {
 
   const onWhitelistUpdate = (updatedWhitelist: readonly UserNode[]) => {
     saveWhitelist(updatedWhitelist);
-    if (state.status === "scanning") {
+    if (state.status === 'scanning') {
       setState({
         ...state,
         whitelistedResults: updatedWhitelist,
@@ -206,128 +241,174 @@ function App() {
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      // Prompt user if he tries to leave while in the middle of a process (searching / unfollowing / etc..)
-      // This is especially good for avoiding accidental tab closing which would result in a frustrating experience.
       if (!isActiveProcess) {
         return;
       }
-
-      // `e` Might be undefined in older browsers, so silence linter for this one.
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      e = e || window.event;
-
-      // `e` Might be undefined in older browsers, so silence linter for this one.
-      // For IE and Firefox prior to version 4
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      if (e) {
-        e.returnValue = "Changes you made may not be saved.";
-      }
-
-      // For Safari
-      return "Changes you made may not be saved.";
+      e.preventDefault();
+      e.returnValue = 'Changes you made may not be saved.';
+      return 'Changes you made may not be saved.';
     };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isActiveProcess, state]);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isActiveProcess]);
 
   useEffect(() => {
+    if (state.status !== 'scanning' || scanAttempt === 0) {
+      return;
+    }
+    const controller = new AbortController();
+
     const scan = async () => {
-      if (state.status !== "scanning") {
+      if (location.hostname !== GITHUB_HOSTNAME) {
+        setState(prev => {
+          if (prev.status !== 'scanning') {
+            return prev;
+          }
+          return { ...prev, scanError: 'This tool only runs on github.com' };
+        });
         return;
       }
-      // Only GitHub is supported
-      if (location.hostname === GITHUB_HOSTNAME) {
+
+      try {
+        const users = await scanGithubUsers({
+          signal: controller.signal,
+          isPaused: () => scanningPausedRef.current,
+          onProgress: pct => {
+            setState(prev => {
+              if (prev.status !== 'scanning' || prev.percentage >= 100) {
+                return prev;
+              }
+              return { ...prev, percentage: pct };
+            });
+          },
+        });
+        if (controller.signal.aborted) {
+          return;
+        }
+        setState(prev => {
+          if (prev.status !== 'scanning') {
+            return prev;
+          }
+          return { ...prev, results: users, percentage: 100, scanError: undefined };
+        });
+        showToast(`Scan complete — found ${users.length} following accounts`, 'success');
+      } catch (e) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        const message = (e as Error).message || 'Unknown error while scanning';
+        setState(prev => {
+          if (prev.status !== 'scanning') {
+            return prev;
+          }
+          return { ...prev, scanError: message };
+        });
+        showToast(`Scan failed: ${message}`, 'error');
+      }
+    };
+
+    scan();
+    return () => controller.abort();
+  }, [state.status, scanAttempt]);
+
+  useEffect(() => {
+    if (state.status !== 'unfollowing') {
+      return;
+    }
+    const controller = new AbortController();
+
+    const unfollow = async () => {
+      if (location.hostname !== GITHUB_HOSTNAME) {
+        return;
+      }
+      let counter = 0;
+      for (const user of state.selectedResults) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        counter += 1;
+        const percentage = Math.round((counter / state.selectedResults.length) * 100);
         try {
-          const users = await scanGithubUsers();
+          await unfollowGithubUser(user.username);
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          if (controller.signal.aborted) {
+            return;
+          }
           setState(prev => {
-            if (prev.status !== "scanning") return prev;
-            return { ...prev, results: users, percentage: 100 };
+            if (prev.status !== 'unfollowing') {
+              return prev;
+            }
+            return {
+              ...prev,
+              percentage,
+              unfollowLog: [...prev.unfollowLog, { user, unfollowedSuccessfully: true }],
+            };
           });
-          setToast({ show: true, text: "Scanning completed!" });
         } catch (e) {
           console.error(e);
-          alert("GitHub scan failed: " + (e as Error).message);
-        }
-        return;
-      }
-      alert("This tool only works on GitHub.");
-    };
-    scan();
-    // Dependency array not entirely legit, but works this way. TODO: Find a way to fix.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.status]);
-
-  useEffect(() => {
-    const unfollow = async () => {
-      if (state.status !== "unfollowing") {
-        return;
-      }
-      if (location.hostname === GITHUB_HOSTNAME) {
-        let counter = 0;
-        for (const user of state.selectedResults) {
-          counter += 1;
-          const percentage = Math.round((counter / state.selectedResults.length) * 100);
-          try {
-            await unfollowGithubUser(user.username);
-            setState(prev => {
-              if (prev.status !== "unfollowing") return prev;
-              return {
-                ...prev,
-                percentage,
-                unfollowLog: [
-                  ...prev.unfollowLog,
-                  { user, unfollowedSuccessfully: true },
-                ],
-              };
-            });
-          } catch (e) {
-            console.error(e);
-            setState(prev => {
-              if (prev.status !== "unfollowing") return prev;
-              return {
-                ...prev,
-                percentage,
-                unfollowLog: [
-                  ...prev.unfollowLog,
-                  { user, unfollowedSuccessfully: false },
-                ],
-              };
-            });
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          if (controller.signal.aborted) {
+            return;
           }
+          setState(prev => {
+            if (prev.status !== 'unfollowing') {
+              return prev;
+            }
+            return {
+              ...prev,
+              percentage,
+              unfollowLog: [...prev.unfollowLog, { user, unfollowedSuccessfully: false }],
+            };
+          });
         }
-        return;
       }
     };
+
     unfollow();
-    // Dependency array not entirely legit, but works this way. TODO: Find a way to fix.
+    return () => {
+      controller.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.status]);
 
   let markup: React.JSX.Element;
+  const currentWhitelisted = state.status === 'scanning' ? state.whitelistedResults : loadWhitelist();
+
   switch (state.status) {
-    case "initial":
-      markup = <NotSearching onScan={onScan}></NotSearching>;
+    case 'initial':
+      markup = (
+        <NotSearching
+          onScan={onScan}
+          onOpenSettings={() => setSettingMenuOpen(true)}
+          whitelistedCount={currentWhitelisted.length}
+        />
+      );
       break;
 
-    case "scanning": {
-      markup = <Searching
-        state={state}
-        handleScanFilter={handleScanFilter}
-        toggleUser={toggleUser}
-        pauseScan={pauseScan}
-        setState={setState}
-        scanningPaused={scanningPaused}
-        UserCheckIcon={UserCheckIcon}
-        UserUncheckIcon={UserUncheckIcon}
-      ></Searching>;
+    case 'scanning':
+      markup = (
+        <Searching
+          state={state}
+          handleScanFilter={handleScanFilter}
+          toggleUser={toggleUser}
+          pauseScan={pauseScan}
+          setState={setState}
+          scanningPaused={scanningPaused}
+          onRetryScan={onRetryScan}
+          UserCheckIcon={UserCheckIcon}
+          UserUncheckIcon={UserUncheckIcon}
+        />
+      );
       break;
-    }
 
-    case "unfollowing":
-      markup = <Unfollowing
-        state={state}
-        handleUnfollowFilter={handleUnfollowFilter}
-      ></Unfollowing>;
+    case 'unfollowing':
+      markup = (
+        <Unfollowing
+          state={state}
+          handleUnfollowFilter={handleUnfollowFilter}
+          onReturnToStart={() => setState({ status: 'initial' })}
+        />
+      );
       break;
 
     default:
@@ -335,8 +416,8 @@ function App() {
   }
 
   return (
-    <main id="main" role="main" className="iu">
-      <section className="overlay">
+    <main id='main' role='main' className='iu'>
+      <div className='overlay'>
         <Toolbar
           state={state}
           setState={setState}
@@ -345,22 +426,33 @@ function App() {
           toggleCurrentePageUsers={toggleCurrentePageUsers}
           setTimings={setTimings}
           currentTimings={timings}
-          whitelistedUsers={state.status === "scanning" ? state.whitelistedResults : loadWhitelist()}
+          whitelistedUsers={currentWhitelisted}
           onWhitelistUpdate={onWhitelistUpdate}
-        ></Toolbar>
+          settingMenuOpen={settingMenuOpen}
+          setSettingMenuOpen={setSettingMenuOpen}
+          onNotify={showToast}
+        />
 
         {markup}
 
-        {toast.show && <Toast show={toast.show} message={toast.text} onClose={() => setToast({ show: false })} />}
-      </section>
+        {toast.show && (
+          <Toast
+            show={toast.show}
+            style={toast.style}
+            message={toast.text || ''}
+            onClose={() => setToast({ show: false })}
+          />
+        )}
+      </div>
     </main>
   );
 }
 
 if (location.hostname === GITHUB_HOSTNAME) {
-  document.title = "GitHub Unfollowers";
-  document.body.innerHTML = "";
+  document.title = 'GitHub Unfollowers';
+  document.body.innerHTML = '';
+  // eslint-disable-next-line react/no-deprecated
   render(<App />, document.body);
 } else {
-  alert("Can be used only on GitHub routes");
+  alert('GitHub Unfollowers can only run on github.com.');
 }
