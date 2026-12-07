@@ -15,7 +15,7 @@ This version works on github.com and reads your followers/following pages in you
 
 2. Press the COPY button to copy the code.
 
-    <img src="./assets/copy_code.png" alt="Copy code button" />
+<img width="1906" height="867" alt="image" src="https://github.com/user-attachments/assets/c3f6c98a-a4d4-48e0-a675-5009a4d7f340" />
 
 3. Go to GitHub website and log in to your account
 
