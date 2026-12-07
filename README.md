@@ -31,7 +31,7 @@ This version works on github.com and reads your followers/following pages in you
 
 7. After scanning completes, you'll see the results:
 
-    <img src="./assets/results.png" alt="Results screen" />
+<img width="1280" height="651" alt="image" src="https://github.com/user-attachments/assets/8c149420-9a6c-4a21-8b18-3d3fbfc6d289" />
 
 8. 🤍 Whitelist users by clicking their profile image
 
