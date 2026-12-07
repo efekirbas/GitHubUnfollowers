@@ -130,7 +130,7 @@
       top: 0;
       z-index: 20;
       height: 64px;
-      background-color: rgba(11, 14, 20, 0.88);
+      background-color: rgba(11, 14, 20, 0.98);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-subtle);
@@ -192,7 +192,11 @@
 
     /* Hero Workbench */
     .hero {
-      padding: clamp(40px, 7vw, 72px) 0 clamp(48px, 7vw, 80px);
+      min-height: calc(100vh - 63px);
+      min-height: calc(100dvh - 63px);
+      display: flex;
+      align-items: center;
+      padding: 40px 0 56px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -721,6 +725,22 @@
       border-bottom: 1px solid var(--border-subtle);
     }
 
+    .section--stage {
+      min-height: calc(100vh - 63px);
+      min-height: calc(100dvh - 63px);
+      display: flex;
+      align-items: center;
+      padding: 48px 0 64px;
+    }
+
+    .section--final {
+      min-height: calc(100vh - 156px);
+      min-height: calc(100dvh - 156px);
+      display: flex;
+      align-items: center;
+      padding: 48px 0 56px;
+    }
+
     .section-head {
       display: flex;
       align-items: baseline;
@@ -1136,7 +1156,7 @@
       </div>
     </section>
 
-    <section id="guide" class="section">
+    <section id="guide" class="section section--stage">
       <div class="shell">
         <div class="section-head">
           <h2>Run it in three steps</h2>
@@ -1183,7 +1203,7 @@
       </div>
     </section>
 
-    <section id="safeguards" class="section">
+    <section id="safeguards" class="section section--final">
       <div class="shell split-grid">
         <div>
           <h2>Local execution details</h2>
