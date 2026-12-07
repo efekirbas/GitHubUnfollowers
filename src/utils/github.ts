@@ -7,6 +7,18 @@ export interface ScanOptions {
   readonly signal?: AbortSignal;
 }
 
+export interface GithubNetworkScanResult {
+  readonly users: readonly UserNode[];
+  readonly followersCount: number;
+}
+
+interface ExtractedAccount {
+  username: string;
+  fullName: string;
+  avatarUrl: string;
+  isOrganization: boolean;
+}
+
 function getCurrentGithubLogin(): string {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="user-login"]');
   if (meta && meta.content) {
@@ -41,48 +53,108 @@ async function fetchHtml(path: string, signal?: AbortSignal): Promise<Document> 
   return new DOMParser().parseFromString(text, 'text/html');
 }
 
-function extractUsernames(doc: Document): string[] {
-  const usernames = new Set<string>();
+export function extractAccountsFromDoc(doc: Document): ExtractedAccount[] {
+  const accounts = new Map<string, ExtractedAccount>();
+  const root = doc.querySelector('#user-profile-frame') ?? doc;
   const anchors = Array.from(
-    doc.querySelectorAll<HTMLAnchorElement>('a[data-hovercard-type="user"], a.Link--secondary, a.Link--primary'),
+    root.querySelectorAll<HTMLAnchorElement>(
+      'a[data-hovercard-type="user"], a[data-hovercard-type="organization"]',
+    ),
   );
+
   for (const a of anchors) {
     const href = a.getAttribute('href') || '';
     const m = href.match(/^\/([A-Za-z0-9-_.]+)$/);
-    if (m) {
-      usernames.add(m[1]);
+    if (!m) {
+      continue;
     }
+    const username = m[1];
+    const key = username.toLowerCase();
+    const hovercardType = a.getAttribute('data-hovercard-type');
+    const isOrgFromAttr = hovercardType === 'organization';
+
+    const existing: ExtractedAccount = accounts.get(key) ?? {
+      username,
+      fullName: username,
+      avatarUrl: `https://avatars.githubusercontent.com/${encodeURIComponent(username)}`,
+      isOrganization: isOrgFromAttr,
+    };
+
+    if (isOrgFromAttr) {
+      existing.isOrganization = true;
+    }
+
+    const img = a.querySelector<HTMLImageElement>('img.avatar');
+    if (img) {
+      const src = img.getAttribute('src');
+      if (src) {
+        existing.avatarUrl = src;
+      }
+      if (!img.classList.contains('avatar-user') && hovercardType !== 'user') {
+        existing.isOrganization = true;
+      }
+    }
+
+    const primarySpan = a.querySelector<HTMLElement>('.Link--primary');
+    const displayName = (primarySpan?.textContent || '').trim();
+    if (displayName) {
+      existing.fullName = displayName;
+    }
+
+    accounts.set(key, existing);
   }
-  return Array.from(usernames);
+
+  return Array.from(accounts.values());
 }
 
-function getNextPage(doc: Document): string | null {
-  const nextEl = doc.querySelector<HTMLAnchorElement>(
+export function getNextPage(doc: Document): string | null {
+  const directNext = doc.querySelector<HTMLAnchorElement>(
     'a.next_page, a[rel="next"], .paginate-container a.next_page, .pagination a.next_page',
   );
-  const next = nextEl?.getAttribute('href');
-  if (!next) {
+  let nextHref = directNext?.getAttribute('href') ?? null;
+
+  if (!nextHref) {
+    const paginationLinks = Array.from(
+      doc.querySelectorAll<HTMLAnchorElement>('.paginate-container a, .pagination a'),
+    );
+    const matchingLink = paginationLinks.find(link => {
+      const label = (link.textContent || '').trim().toLowerCase();
+      const aria = (link.getAttribute('aria-label') || '').trim().toLowerCase();
+      return label === 'next' || aria.includes('next');
+    });
+    nextHref = matchingLink?.getAttribute('href') ?? null;
+  }
+
+  if (!nextHref) {
     return null;
   }
-  if (next.startsWith('http')) {
-    const parsed = new URL(next);
+  if (nextHref.startsWith('http')) {
+    const parsed = new URL(nextHref);
     return parsed.pathname + parsed.search;
   }
-  return next;
+  return nextHref;
 }
 
-async function getAllUsernames(
+async function getAllAccounts(
   listPath: string,
   baseProgress: number,
   spanProgress: number,
   options?: ScanOptions,
-): Promise<Set<string>> {
-  const result = new Set<string>();
+): Promise<Map<string, ExtractedAccount>> {
+  const result = new Map<string, ExtractedAccount>();
   let path: string | null = listPath;
+  const visitedPaths = new Set<string>();
+
   for (let guard = 0; guard < 100 && path; guard++) {
+    if (visitedPaths.has(path)) {
+      break;
+    }
+    visitedPaths.add(path);
     await waitWhilePaused(options);
     const doc = await fetchHtml(path, options?.signal);
-    extractUsernames(doc).forEach(u => result.add(u));
+    extractAccountsFromDoc(doc).forEach(acc => {
+      result.set(acc.username.toLowerCase(), acc);
+    });
     const progressEstimate = Math.min(
       baseProgress + spanProgress - 2,
       baseProgress + Math.round(((guard + 1) / Math.max(guard + 2, 4)) * spanProgress),
@@ -98,41 +170,51 @@ async function getAllUsernames(
   return result;
 }
 
-export async function scanGithubUsers(options?: ScanOptions): Promise<readonly UserNode[]> {
+export async function scanGithubNetwork(options?: ScanOptions): Promise<GithubNetworkScanResult> {
   const login = getCurrentGithubLogin();
   options?.onProgress?.(5);
-  const following = await getAllUsernames(`/${encodeURIComponent(login)}?tab=following`, 5, 45, options);
-  const followers = await getAllUsernames(`/${encodeURIComponent(login)}?tab=followers`, 50, 45, options);
+  const followingMap = await getAllAccounts(`/${encodeURIComponent(login)}?tab=following`, 5, 45, options);
+  const followersMap = await getAllAccounts(`/${encodeURIComponent(login)}?tab=followers`, 50, 45, options);
 
   const users: UserNode[] = [];
-  Array.from(following).forEach(u => {
+  followingMap.forEach((acc, lowerKey) => {
     users.push({
-      id: u,
-      username: u,
-      full_name: u,
-      profile_pic_url: `https://avatars.githubusercontent.com/${encodeURIComponent(u)}`,
+      id: acc.username,
+      username: acc.username,
+      full_name: acc.fullName,
+      profile_pic_url: acc.avatarUrl,
       is_private: false,
       is_verified: false,
-      follows_viewer: followers.has(u),
+      is_organization: acc.isOrganization,
+      follows_viewer: !acc.isOrganization && followersMap.has(lowerKey),
       followed_by_viewer: true,
       requested_by_viewer: false,
       reel: {
-        id: u,
+        id: acc.username,
         expiring_at: 0,
         has_pride_media: false,
         latest_reel_media: 0,
         seen: null,
         owner: {
           __typename: 0 as unknown as any,
-          id: u,
-          profile_pic_url: `https://avatars.githubusercontent.com/${encodeURIComponent(u)}`,
-          username: u,
+          id: acc.username,
+          profile_pic_url: acc.avatarUrl,
+          username: acc.username,
         },
       },
     });
   });
+
   options?.onProgress?.(100);
-  return users;
+  return {
+    users,
+    followersCount: followersMap.size,
+  };
+}
+
+export async function scanGithubUsers(options?: ScanOptions): Promise<readonly UserNode[]> {
+  const res = await scanGithubNetwork(options);
+  return res.users;
 }
 
 function getGithubCsrfToken(): string | null {
@@ -169,7 +251,9 @@ export async function unfollowGithubUser(username: string): Promise<void> {
     }
     const html = await htmlRes.text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const form = doc.querySelector<HTMLFormElement>('form[action*="/users/unfollow"]');
+    const form = doc.querySelector<HTMLFormElement>(
+      'form[action*="/users/unfollow"], form[action*="unfollow"]',
+    );
     if (!form) {
       throw new Error('unfollow form not found');
     }

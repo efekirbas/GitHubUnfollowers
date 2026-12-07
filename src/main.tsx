@@ -19,7 +19,7 @@ import {
   getCurrentPageUnfollowers,
   getUsersForDisplay,
 } from './utils/utils';
-import { scanGithubUsers, unfollowGithubUser } from './utils/github';
+import { scanGithubNetwork, unfollowGithubUser } from './utils/github';
 import { NotSearching } from './components/NotSearching';
 import { State } from './model/state';
 import { Searching } from './components/Searching';
@@ -108,6 +108,7 @@ function App() {
         showVerified: true,
         showPrivate: true,
         showWithOutProfilePicture: true,
+        showOrganizations: true,
       },
     });
   };
@@ -270,7 +271,7 @@ function App() {
       }
 
       try {
-        const users = await scanGithubUsers({
+        const scanResult = await scanGithubNetwork({
           signal: controller.signal,
           isPaused: () => scanningPausedRef.current,
           onProgress: pct => {
@@ -289,9 +290,18 @@ function App() {
           if (prev.status !== 'scanning') {
             return prev;
           }
-          return { ...prev, results: users, percentage: 100, scanError: undefined };
+          return {
+            ...prev,
+            results: scanResult.users,
+            followersCount: scanResult.followersCount,
+            percentage: 100,
+            scanError: undefined,
+          };
         });
-        showToast(`Scan complete — found ${users.length} following accounts`, 'success');
+        showToast(
+          `Scan complete — ${scanResult.users.length} following, ${scanResult.followersCount} followers`,
+          'success',
+        );
       } catch (e) {
         if (controller.signal.aborted) {
           return;

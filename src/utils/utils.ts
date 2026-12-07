@@ -12,8 +12,12 @@ export function assertUnreachable(_value: never): never {
   throw new Error('Statement should be unreachable');
 }
 
+function compareUsernames(a: UserNode, b: UserNode): number {
+  return a.username.toLowerCase().localeCompare(b.username.toLowerCase());
+}
+
 export async function copyListToClipboard(nonFollowersList: readonly UserNode[]): Promise<void> {
-  const sortedList = [...nonFollowersList].sort((a, b) => (a.username > b.username ? 1 : -1));
+  const sortedList = [...nonFollowersList].sort(compareUsernames);
 
   let output = '';
   sortedList.forEach(user => {
@@ -29,7 +33,7 @@ export function getMaxPage(nonFollowersList: readonly UserNode[]): number {
 }
 
 export function getCurrentPageUnfollowers(nonFollowersList: readonly UserNode[], currentPage: number): readonly UserNode[] {
-  const sortedList = [...nonFollowersList].sort((a, b) => (a.username > b.username ? 1 : -1));
+  const sortedList = [...nonFollowersList].sort(compareUsernames);
   return sortedList.splice(UNFOLLOWERS_PER_PAGE * (currentPage - 1), UNFOLLOWERS_PER_PAGE);
 }
 
@@ -41,8 +45,11 @@ export function getUsersForDisplay(
   filter: ScanningFilter,
 ): readonly UserNode[] {
   const users: UserNode[] = [];
+  const whitelistedLower = new Set(whitelistedResults.map(u => u.id.toLowerCase()));
+  const includeOrganizations = filter.showOrganizations !== false;
+
   for (const result of results) {
-    const isWhitelisted = whitelistedResults.find(user => user.id === result.id) !== undefined;
+    const isWhitelisted = whitelistedLower.has(result.id.toLowerCase());
     switch (currentTab) {
       case 'non_whitelisted':
         if (isWhitelisted) {
@@ -56,6 +63,9 @@ export function getUsersForDisplay(
         break;
       default:
         assertUnreachable(currentTab);
+    }
+    if (!includeOrganizations && result.is_organization) {
+      continue;
     }
     if (!filter.showPrivate && result.is_private) {
       continue;
@@ -93,7 +103,10 @@ export function getUnfollowLogForDisplay(log: readonly UnfollowLogEntry[], searc
     if (!filter.showFailed && !entry.unfollowedSuccessfully) {
       continue;
     }
-    const userMatchesSearchTerm = entry.user.username.toLowerCase().includes(searchTerm.toLowerCase());
+    const normalizedSearch = searchTerm.toLowerCase();
+    const userMatchesSearchTerm =
+      entry.user.username.toLowerCase().includes(normalizedSearch) ||
+      entry.user.full_name.toLowerCase().includes(normalizedSearch);
     if (searchTerm !== '' && !userMatchesSearchTerm) {
       continue;
     }

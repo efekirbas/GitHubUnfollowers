@@ -5,6 +5,8 @@ import { UserNode } from '../model/user';
 import { WHITELISTED_RESULTS_STORAGE_KEY } from '../constants/constants';
 import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from './icons/ActionIcons';
 
+type RelationshipMode = 'non_followers' | 'all' | 'mutuals';
+
 export interface SearchingProps {
   state: State;
   setState: (state: State) => void;
@@ -34,6 +36,35 @@ export const Searching = ({
     return null;
   }
 
+  const relationshipMode: RelationshipMode =
+    state.filter.showNonFollowers && state.filter.showFollowers
+      ? 'all'
+      : state.filter.showFollowers
+        ? 'mutuals'
+        : 'non_followers';
+
+  const setRelationshipMode = (mode: RelationshipMode) => {
+    const showNonFollowers = mode === 'non_followers' || mode === 'all';
+    const showFollowers = mode === 'mutuals' || mode === 'all';
+    if (
+      state.filter.showNonFollowers === showNonFollowers &&
+      state.filter.showFollowers === showFollowers
+    ) {
+      return;
+    }
+    setConfirmUnfollow(false);
+    setState({
+      ...state,
+      page: 1,
+      selectedResults: [],
+      filter: {
+        ...state.filter,
+        showNonFollowers,
+        showFollowers,
+      },
+    });
+  };
+
   const usersForDisplay = getUsersForDisplay(
     state.results,
     state.whitelistedResults,
@@ -41,6 +72,32 @@ export const Searching = ({
     state.searchTerm,
     state.filter,
   );
+
+  const nonFollowersModeCount = getUsersForDisplay(
+    state.results,
+    state.whitelistedResults,
+    state.currentTab,
+    state.searchTerm,
+    { ...state.filter, showNonFollowers: true, showFollowers: false },
+  ).length;
+
+  const allFollowingModeCount = getUsersForDisplay(
+    state.results,
+    state.whitelistedResults,
+    state.currentTab,
+    state.searchTerm,
+    { ...state.filter, showNonFollowers: true, showFollowers: true },
+  ).length;
+
+  const mutualsModeCount = getUsersForDisplay(
+    state.results,
+    state.whitelistedResults,
+    state.currentTab,
+    state.searchTerm,
+    { ...state.filter, showNonFollowers: false, showFollowers: true },
+  ).length;
+
+  const organizationsTotal = state.results.filter(u => Boolean(u.is_organization)).length;
 
   const nonWhitelistedTotal = getUsersForDisplay(
     state.results,
@@ -62,6 +119,7 @@ export const Searching = ({
   const safePage = Math.min(state.page, maxPage);
   const pageUsers = getCurrentPageUnfollowers(usersForDisplay, safePage);
   const isScanning = state.percentage < 100 && !state.scanError;
+  const includeOrganizations = state.filter.showOrganizations !== false;
 
   let currentLetter = '';
   const renderAlphabetHeading = (firstLetter: string) => {
@@ -76,7 +134,9 @@ export const Searching = ({
         whitelistedResults = [...state.whitelistedResults, user];
         break;
       case 'whitelisted':
-        whitelistedResults = state.whitelistedResults.filter(result => result.id !== user.id);
+        whitelistedResults = state.whitelistedResults.filter(
+          result => result.id.toLowerCase() !== user.id.toLowerCase(),
+        );
         break;
       default:
         assertUnreachable(state.currentTab);
@@ -110,25 +170,55 @@ export const Searching = ({
     <section className='workspace-layout'>
       <aside className='app-sidebar'>
         <div className='sidebar-section'>
-          <p className='sidebar-heading'>Filters</p>
-          <div className='filter-group'>
-            <label className='filter-row'>
-              <input
-                type='checkbox'
-                name='showNonFollowers'
-                checked={state.filter.showNonFollowers}
-                onChange={handleScanFilter}
-              />
+          <p className='sidebar-heading'>View</p>
+          <div className='mode-group' role='radiogroup' aria-label='Relationship view'>
+            <button
+              type='button'
+              role='radio'
+              aria-checked={relationshipMode === 'non_followers'}
+              className={`mode-btn ${relationshipMode === 'non_followers' ? 'mode-btn--active' : ''}`}
+              onClick={() => setRelationshipMode('non_followers')}
+            >
               <span>Non-followers</span>
-            </label>
-            <label className='filter-row'>
-              <input
-                type='checkbox'
-                name='showFollowers'
-                checked={state.filter.showFollowers}
-                onChange={handleScanFilter}
-              />
-              <span>Mutual followers</span>
+              <span className='mode-count iu-tabular'>{nonFollowersModeCount}</span>
+            </button>
+            <button
+              type='button'
+              role='radio'
+              aria-checked={relationshipMode === 'all'}
+              className={`mode-btn ${relationshipMode === 'all' ? 'mode-btn--active' : ''}`}
+              onClick={() => setRelationshipMode('all')}
+            >
+              <span>All following</span>
+              <span className='mode-count iu-tabular'>{allFollowingModeCount}</span>
+            </button>
+            <button
+              type='button'
+              role='radio'
+              aria-checked={relationshipMode === 'mutuals'}
+              className={`mode-btn ${relationshipMode === 'mutuals' ? 'mode-btn--active' : ''}`}
+              onClick={() => setRelationshipMode('mutuals')}
+            >
+              <span>Mutuals</span>
+              <span className='mode-count iu-tabular'>{mutualsModeCount}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className='sidebar-section'>
+          <p className='sidebar-heading'>Account types</p>
+          <div className='filter-group'>
+            <label className='filter-row filter-row--spread'>
+              <span className='filter-row-left'>
+                <input
+                  type='checkbox'
+                  name='showOrganizations'
+                  checked={includeOrganizations}
+                  onChange={handleScanFilter}
+                />
+                <span>Include organizations</span>
+              </span>
+              <span className='mode-count iu-tabular'>{organizationsTotal}</span>
             </label>
           </div>
         </div>
@@ -139,9 +229,15 @@ export const Searching = ({
             <span className='stat-value iu-tabular'>{usersForDisplay.length}</span>
           </div>
           <div className='stat-row'>
-            <span className='stat-label'>Following total</span>
+            <span className='stat-label'>Following</span>
             <span className='stat-value iu-tabular'>{state.results.length}</span>
           </div>
+          {state.followersCount !== undefined && (
+            <div className='stat-row'>
+              <span className='stat-label'>Followers</span>
+              <span className='stat-value iu-tabular'>{state.followersCount}</span>
+            </div>
+          )}
           <div className='stat-row'>
             <span className='stat-label'>Whitelisted</span>
             <span className='stat-value iu-tabular'>{state.whitelistedResults.length}</span>
@@ -211,7 +307,10 @@ export const Searching = ({
             </button>
           ) : (
             <div className='inline-confirm-box inline-confirm-box--stacked' role='alert'>
-              <span>Unfollow {state.selectedResults.length} selected {state.selectedResults.length === 1 ? 'account' : 'accounts'}?</span>
+              <span>
+                Unfollow {state.selectedResults.length} selected{' '}
+                {state.selectedResults.length === 1 ? 'account' : 'accounts'}?
+              </span>
               <div className='inline-confirm-actions'>
                 <button
                   type='button'
@@ -323,25 +422,59 @@ export const Searching = ({
               {state.searchTerm !== ''
                 ? `No accounts match "${state.searchTerm}"`
                 : state.currentTab === 'whitelisted'
-                  ? 'No whitelisted accounts match the active filters'
-                  : 'No matching non-followers found'}
+                  ? 'No whitelisted accounts match the active view'
+                  : relationshipMode === 'mutuals'
+                    ? 'No mutual followers found'
+                    : relationshipMode === 'all'
+                      ? 'You are not following any matching accounts'
+                      : 'No matching non-followers found'}
             </h3>
             <p>
               {state.searchTerm !== ''
-                ? 'Clear the search filter or switch tabs to inspect other accounts.'
-                : state.currentTab === 'whitelisted'
-                  ? 'Use the whitelist button on any account row to keep it protected.'
-                  : 'All scanned accounts matching your active filters follow you back or are whitelisted.'}
+                ? 'Clear the search filter or switch views to inspect other accounts.'
+                : !includeOrganizations && organizationsTotal > 0
+                  ? `${organizationsTotal} followed ${organizationsTotal === 1 ? 'organization is' : 'organizations are'} hidden by your Account types filter.`
+                  : state.currentTab === 'whitelisted'
+                    ? 'Use the whitelist button on any account row to keep it protected.'
+                    : relationshipMode === 'non_followers' && state.results.length > 0
+                      ? 'Everyone you follow follows you back. Switch to All following or Mutuals in the sidebar to view them.'
+                      : 'Switch views in the sidebar to inspect other connections.'}
             </p>
-            {state.searchTerm !== '' && (
-              <button
-                type='button'
-                className='iu-btn iu-btn--secondary iu-btn--sm'
-                onClick={() => setState({ ...state, searchTerm: '', page: 1 })}
-              >
-                Clear search
-              </button>
-            )}
+            <div className='empty-state-actions'>
+              {state.searchTerm !== '' && (
+                <button
+                  type='button'
+                  className='iu-btn iu-btn--secondary iu-btn--sm'
+                  onClick={() => setState({ ...state, searchTerm: '', page: 1 })}
+                >
+                  Clear search
+                </button>
+              )}
+              {!includeOrganizations && organizationsTotal > 0 && (
+                <button
+                  type='button'
+                  className='iu-btn iu-btn--secondary iu-btn--sm'
+                  onClick={() =>
+                    setState({
+                      ...state,
+                      page: 1,
+                      filter: { ...state.filter, showOrganizations: true },
+                    })
+                  }
+                >
+                  Include organizations ({organizationsTotal})
+                </button>
+              )}
+              {relationshipMode === 'non_followers' && state.results.length > 0 && allFollowingModeCount > 0 && (
+                <button
+                  type='button'
+                  className='iu-btn iu-btn--secondary iu-btn--sm'
+                  onClick={() => setRelationshipMode('all')}
+                >
+                  View all following ({allFollowingModeCount})
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -350,6 +483,9 @@ export const Searching = ({
             const firstLetter = user.username.substring(0, 1).toUpperCase();
             const isChecked = state.selectedResults.some(s => s.id === user.id);
             const showHeader = firstLetter !== currentLetter;
+            const hasDistinctDisplayName =
+              Boolean(user.full_name) && user.full_name.toLowerCase() !== user.username.toLowerCase();
+
             return (
               <React.Fragment key={user.id}>
                 {showHeader && renderAlphabetHeading(firstLetter)}
@@ -371,7 +507,7 @@ export const Searching = ({
                       }}
                     >
                       <img
-                        className='avatar'
+                        className={`avatar ${user.is_organization ? 'avatar--org' : ''}`}
                         alt={`${user.username} avatar`}
                         src={user.profile_pic_url}
                         loading='lazy'
@@ -386,12 +522,24 @@ export const Searching = ({
                           rel='noreferrer'
                           onClick={e => e.stopPropagation()}
                         >
-                          <span>@{user.username}</span>
+                          {hasDistinctDisplayName ? (
+                            <>
+                              <span className='user-display-name'>{user.full_name}</span>
+                              <span className='user-handle-muted'>@{user.username}</span>
+                            </>
+                          ) : (
+                            <span>@{user.username}</span>
+                          )}
                           <ExternalLinkIcon />
                         </a>
+                        {user.is_organization && <span className='org-tag'>Org</span>}
                       </div>
-                      <span className='user-status-sub'>
-                        {user.follows_viewer ? 'Follows you' : 'Does not follow back'}
+                      <span className={`user-status-sub ${user.follows_viewer ? 'user-status-sub--mutual' : ''}`}>
+                        {user.is_organization
+                          ? 'Organization · cannot follow back'
+                          : user.follows_viewer
+                            ? 'Follows you'
+                            : 'Does not follow back'}
                       </span>
                     </div>
                   </label>

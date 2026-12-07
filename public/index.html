@@ -11,7 +11,7 @@
   <meta property="og:title" content="GitHub Unfollowers" />
   <meta property="og:description" content="Inspect non-followers on GitHub directly inside your browser session with a local whitelist and configurable batch delays." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%2311151d' stroke='%232c3342' stroke-width='2'/%3E%3Ccircle cx='32' cy='21' r='8.5' fill='%23333d4f'/%3E%3Cellipse cx='32' cy='43' rx='13' ry='10.5' fill='%23333d4f'/%3E%3Crect x='43' y='20' width='11' height='3.5' rx='1.75' fill='%2322d3ee'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%2311151d' stroke='%233b4559' stroke-width='2'/%3E%3Ccircle cx='32' cy='21' r='8.5' fill='%23b0bacd'/%3E%3Cellipse cx='32' cy='43' rx='13' ry='10.5' fill='%23b0bacd'/%3E%3Crect x='43' y='20' width='11' height='3.5' rx='1.75' fill='%2322d3ee'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -1010,9 +1010,9 @@
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="GitHub Unfollowers home">
         <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <circle cx="32" cy="32" r="30.5" fill="#11151d" stroke="rgba(238,240,245,0.14)" stroke-width="1.5" />
-          <circle cx="32" cy="21" r="8.5" fill="#2c3547" />
-          <ellipse cx="32" cy="43" rx="13" ry="10.5" fill="#2c3547" />
+          <circle cx="32" cy="32" r="30.5" fill="#11151d" stroke="rgba(238,240,245,0.2)" stroke-width="1.5" />
+          <circle cx="32" cy="21" r="8.5" fill="#b0bacd" />
+          <ellipse cx="32" cy="43" rx="13" ry="10.5" fill="#b0bacd" />
           <rect x="43" y="20" width="11" height="3.5" rx="1.75" fill="#22d3ee" />
         </svg>
         <span class="brand-name">GitHub Unfollowers</span>
@@ -1218,8 +1218,8 @@
               <path d="m21 21-4.3-4.3" />
             </svg>
             <div>
-              <h3 class="cap-title">Non-follower &amp; mutual filtering</h3>
-              <p class="cap-text">Cross-references following and followers pages, with instant username search and paginated batches of 50 accounts.</p>
+              <h3 class="cap-title">Non-followers, mutuals &amp; organizations</h3>
+              <p class="cap-text">Switch between Non-followers, All following, and Mutuals in one click, with automatic organization detection and filtering.</p>
             </div>
           </div>
 
@@ -1384,10 +1384,10 @@
 
     // Interactive Tool Preview (explicitly labeled sample data)
     const sampleAccounts = [
-      { id: "1", username: "mira-solis", initials: "MS", status: "Does not follow back", whitelisted: false },
-      { id: "2", username: "kenji-tanaka", initials: "KT", status: "Does not follow back", whitelisted: false },
-      { id: "3", username: "claire-dubois", initials: "CD", status: "Does not follow back", whitelisted: false },
-      { id: "4", username: "dev-mentor", initials: "DM", status: "Protected in whitelist", whitelisted: true }
+      { id: "1", username: "mira-solis", initials: "MS", isOrg: false, note: "Does not follow back", whitelisted: false },
+      { id: "2", username: "stellar", initials: "ST", isOrg: true, note: "Organization · cannot follow back", whitelisted: false },
+      { id: "3", username: "claire-dubois", initials: "CD", isOrg: false, note: "Follows you", whitelisted: false },
+      { id: "4", username: "dev-mentor", initials: "DM", isOrg: false, note: "Protected in whitelist", whitelisted: true }
     ];
     let previewFilterTab = "non_whitelisted";
     let previewSearchTerm = "";
@@ -1428,6 +1428,7 @@
 
         const avatar = document.createElement("span");
         avatar.className = "preview-avatar";
+        if (acc.isOrg) avatar.style.borderRadius = "8px";
         avatar.textContent = acc.initials;
         avatar.setAttribute("aria-hidden", "true");
 
@@ -1436,11 +1437,11 @@
 
         const nameEl = document.createElement("div");
         nameEl.className = "preview-handle";
-        nameEl.textContent = "@" + acc.username;
+        nameEl.textContent = "@" + acc.username + (acc.isOrg ? " · Org" : "");
 
         const noteEl = document.createElement("div");
         noteEl.className = "preview-note";
-        noteEl.textContent = acc.whitelisted ? "Protected in whitelist" : "Does not follow back";
+        noteEl.textContent = acc.whitelisted ? "Protected in whitelist" : acc.note;
 
         textWrap.appendChild(nameEl);
         textWrap.appendChild(noteEl);

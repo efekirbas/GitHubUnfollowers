@@ -344,6 +344,60 @@ body {
     color: variables.$text-muted;
   }
 
+  .mode-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px;
+    border-radius: variables.$radius-sm;
+    background-color: variables.$bg-deep;
+    border: 1px solid variables.$border-subtle;
+  }
+
+  .mode-btn {
+    width: 100%;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: variables.$radius-xs;
+    background: transparent;
+    color: variables.$text-secondary;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 140ms variables.$ease-out, color 140ms variables.$ease-out, border-color 140ms variables.$ease-out;
+
+    &:focus-visible {
+      outline: 2px solid variables.$accent-solid;
+      outline-offset: 2px;
+    }
+
+    &:hover {
+      color: variables.$text-primary;
+    }
+
+    &--active {
+      background-color: variables.$bg-elevated;
+      border-color: variables.$border-default;
+      color: variables.$text-primary;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+      .mode-count {
+        color: variables.$accent-ink;
+      }
+    }
+  }
+
+  .mode-count {
+    font-size: 12px;
+    color: variables.$text-muted;
+  }
+
   .filter-group {
     display: flex;
     flex-direction: column;
@@ -363,6 +417,16 @@ body {
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
+
+    &--spread {
+      justify-content: space-between;
+    }
+
+    .filter-row-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
 
     input[type="checkbox"] {
       width: 16px;
@@ -664,6 +728,15 @@ body {
       color: variables.$text-secondary;
       max-width: 46ch;
     }
+
+    .empty-state-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
   }
 
   /* Results List */
@@ -743,6 +816,10 @@ body {
     display: block;
     background-color: variables.$bg-elevated;
     border: 1px solid variables.$border-subtle;
+
+    &--org {
+      border-radius: variables.$radius-sm;
+    }
   }
 
   .user-meta {
@@ -756,21 +833,30 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
   }
 
   .username-link {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     font-size: 14px;
     font-weight: 500;
     color: variables.$text-primary;
     max-width: 100%;
+    min-width: 0;
 
     span {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .user-handle-muted {
+      font-family: variables.$font-mono;
+      font-size: 12px;
+      font-weight: 400;
+      color: variables.$text-muted;
     }
 
     svg {
@@ -781,15 +867,34 @@ body {
     &:hover {
       color: variables.$accent-ink;
 
+      .user-handle-muted,
       svg {
         color: variables.$accent-ink;
       }
     }
   }
 
+  .org-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: variables.$radius-xs;
+    background-color: variables.$bg-elevated;
+    border: 1px solid variables.$border-default;
+    font-family: variables.$font-mono;
+    font-size: 11px;
+    font-weight: 500;
+    color: variables.$text-secondary;
+    flex-shrink: 0;
+  }
+
   .user-status-sub {
     font-size: 12px;
     color: variables.$text-muted;
+
+    &--mutual {
+      color: variables.$status-positive;
+    }
   }
 
   .result-row-actions {
