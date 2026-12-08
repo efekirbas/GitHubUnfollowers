@@ -6,12 +6,200 @@
   <meta name="google-site-verification" content="1xWTL9GsVehj53Mtymtb0oI0csOm-fOOo1C4YwpJl0o" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta id="themeColorMeta" name="theme-color" content="#0d1117" />
-  <title>GitHub Unfollowers — Inspect Non-Followers Locally</title>
-  <meta name="description" content="Copy-and-run browser console tool to see who does not follow you back on GitHub, maintain a local whitelist, and unfollow in controlled batches." />
-  <meta property="og:title" content="GitHub Unfollowers" />
-  <meta property="og:description" content="Inspect non-followers on GitHub directly inside your browser session with a local whitelist and configurable batch delays." />
+  <title>GitHub Unfollowers: Check Who Does Not Follow You Back on GitHub</title>
+  <meta name="description" content="Open-source browser console script to see who does not follow you back on GitHub, filter organizations, manage a local whitelist, and unfollow in batches." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="Efe Kirbas" />
+  <meta name="application-name" content="GitHub Unfollowers" />
+  <link rel="canonical" href="https://efekirbas.github.io/GitHubUnfollowers/" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="alternate" type="text/plain" href="llms.txt" title="LLM Context" />
+  <link rel="alternate" type="text/plain" href="llms-full.txt" title="LLM Full Reference" />
+
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3E.bg%7Bfill:%23161b22;stroke:%233b434d;stroke-width:2%7D.fg%7Bfill:%239198a1%7D.dash%7Bfill:%23f0f6fc%7D@media(prefers-color-scheme:light)%7B.bg%7Bfill:%23f6f8fa;stroke:%23c5cdd6%7D.fg%7Bfill:%23656d76%7D.dash%7Bfill:%231f2328%7D%7D%3C/style%3E%3Ccircle class='bg' cx='32' cy='32' r='31'/%3E%3Ccircle class='fg' cx='32' cy='21' r='8.5'/%3E%3Cellipse class='fg' cx='32' cy='43' rx='13' ry='10.5'/%3E%3Crect class='dash' x='43' y='20' width='11' height='3.5' rx='1.75'/%3E%3C/svg%3E" />
+  <meta property="og:site_name" content="GitHub Unfollowers" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://efekirbas.github.io/GitHubUnfollowers/" />
+  <meta property="og:title" content="GitHub Unfollowers: Check Who Does Not Follow You Back on GitHub" />
+  <meta property="og:description" content="Run a local console script in your signed-in github.com tab to compare following and followers lists, exclude organizations, protect a JSON whitelist, and unfollow in batches." />
+  <meta property="og:image" content="https://efekirbas.github.io/GitHubUnfollowers/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="GitHub Unfollowers browser console interface showing non-followers, mutuals, organization filtering, and local whitelist controls" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GitHub Unfollowers: Check Who Does Not Follow You Back on GitHub" />
+  <meta name="twitter:description" content="Open-source browser console script to inspect GitHub non-followers and mutuals locally without OAuth tokens or extensions." />
+  <meta name="twitter:image" content="https://efekirbas.github.io/GitHubUnfollowers/og-image.png" />
+  <meta name="twitter:image:alt" content="GitHub Unfollowers browser console interface showing non-followers, mutuals, organization filtering, and local whitelist controls" />
+
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#website",
+          "url": "https://efekirbas.github.io/GitHubUnfollowers/",
+          "name": "GitHub Unfollowers",
+          "description": "Open-source browser console script to see who does not follow you back on GitHub, filter organizations, manage a local whitelist, and unfollow in batches.",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#webpage",
+          "url": "https://efekirbas.github.io/GitHubUnfollowers/",
+          "name": "GitHub Unfollowers: Check Who Does Not Follow You Back on GitHub",
+          "description": "Open-source browser console script to see who does not follow you back on GitHub, filter organizations, manage a local whitelist, and unfollow in batches.",
+          "isPartOf": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#website" },
+          "about": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software" },
+          "mainEntity": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software" },
+          "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": "https://efekirbas.github.io/GitHubUnfollowers/og-image.png",
+            "width": 1200,
+            "height": 630
+          },
+          "dateModified": "2026-12-08",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software",
+          "name": "GitHub Unfollowers",
+          "applicationCategory": "DeveloperApplication",
+          "applicationSubCategory": "Browser Console Utility",
+          "operatingSystem": "Windows, macOS, Linux, Android (Chromium, Firefox, Eruda Browser)",
+          "url": "https://efekirbas.github.io/GitHubUnfollowers/",
+          "downloadUrl": "https://efekirbas.github.io/GitHubUnfollowers/dist/dist.js",
+          "installUrl": "https://efekirbas.github.io/GitHubUnfollowers/#guide",
+          "screenshot": "https://efekirbas.github.io/GitHubUnfollowers/og-image.png",
+          "softwareRequirements": "Signed-in github.com session in a Chromium or Firefox desktop browser, or Eruda Android Browser on mobile.",
+          "permissions": "Executes locally in the active github.com tab via same-origin fetch and localStorage; requires no OAuth token, Personal Access Token, or browser extension.",
+          "isAccessibleForFree": true,
+          "license": "https://github.com/efekirbas/GitHubUnfollowers/blob/main/LICENSE",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "author": {
+            "@type": "Person",
+            "name": "Efe Kirbas",
+            "url": "https://github.com/efekirbas"
+          },
+          "featureList": [
+            "Compare GitHub following and followers lists locally in the browser",
+            "Switch between Non-followers, All following, and Mutuals views",
+            "Detect and exclude GitHub organization accounts from non-followers by default",
+            "Protect accounts in a persistent localStorage whitelist with JSON export and merge or replace import",
+            "Unfollow selected accounts with configurable request intervals (4,000 ms default) and five-unfollow cooldowns (300,000 ms default)",
+            "Automatic GitHub dark and light mode theme detection"
+          ]
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#source",
+          "name": "GitHubUnfollowers",
+          "codeRepository": "https://github.com/efekirbas/GitHubUnfollowers",
+          "programmingLanguage": ["TypeScript", "JavaScript"],
+          "runtimePlatform": "Browser DevTools Console",
+          "license": "https://github.com/efekirbas/GitHubUnfollowers/blob/main/LICENSE",
+          "author": {
+            "@type": "Person",
+            "name": "Efe Kirbas",
+            "url": "https://github.com/efekirbas"
+          },
+          "targetProduct": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software" }
+        },
+        {
+          "@type": "HowTo",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#howto",
+          "name": "How to check GitHub unfollowers in three steps",
+          "description": "Run the GitHub Unfollowers console bundle inside an authenticated github.com browser tab without extensions or OAuth tokens.",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Copy the script bundle",
+              "url": "https://efekirbas.github.io/GitHubUnfollowers/#guide",
+              "text": "Use Copy script on the GitHub Unfollowers page to place the compiled dist.js bundle onto your clipboard."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Open DevTools on github.com",
+              "url": "https://efekirbas.github.io/GitHubUnfollowers/#guide",
+              "text": "Sign in to your GitHub account, then open the browser Console (Ctrl+Shift+J on Windows/Linux or Cmd+Option+I on macOS). Chrome and Edge may ask you to type allow pasting once before pasting."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Paste and start scanning",
+              "url": "https://efekirbas.github.io/GitHubUnfollowers/#guide",
+              "text": "Press Enter to mount the tool over the tab. Scan your lists, click any account's whitelist toggle to protect it, and unfollow selected accounts."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I see who does not follow me back on GitHub?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Copy the compiled dist.js script from this page, sign in to github.com, open your browser developer console, paste the script, and press Enter. Click Start scan to compare your following and followers lists locally."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does GitHub Unfollowers require an OAuth token or Personal Access Token?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. The script runs inside your active github.com tab and reads /{user}?tab=following and /{user}?tab=followers through same-origin fetch requests. No tokens, passwords, or session cookies leave your browser."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why are GitHub organizations excluded from non-followers by default?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GitHub organization accounts cannot follow users back. The scanner detects organization profiles automatically and hides them in the Non-followers view by default, with an Include organizations filter when you want to inspect them."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Where is my whitelist stored and how can I back it up?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Protected handles stay in your browser under the localStorage key iu_whitelisted-results and cannot be selected for unfollowing. Open Settings or Manage whitelist (JSON) to export a JSON backup or restore handles in merge or replace mode."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does the script avoid GitHub rate limits during batch unfollows?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Default pacing waits 1,000 ms between scan pages (pausing 10,000 ms every five pages) and 4,000 ms between unfollow requests (pausing 300,000 ms every five unfollows). You can adjust every interval inside Settings."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I run GitHub Unfollowers on a mobile browser?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Standard mobile browsers hide the developer console, so desktop Chromium or Firefox is recommended. On Android, sign in to github.com inside Eruda Android Browser, open its built-in console panel, and paste the copied script."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <script>
     (function () {
       try {
@@ -1031,6 +1219,49 @@
       line-height: 1.5;
     }
 
+    /* FAQ Grid */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .faq-cell {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .faq-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    .faq-cell:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .faq-a {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+
     /* Footer */
     .site-footer {
       padding: 28px 0 40px;
@@ -1078,6 +1309,22 @@
       }
 
       .step-cell:last-child {
+        border-bottom: none;
+      }
+
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faq-cell {
+        border-right: none;
+      }
+
+      .faq-cell:nth-last-child(-n + 2) {
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .faq-cell:last-child {
         border-bottom: none;
       }
     }
@@ -1150,6 +1397,7 @@
       <nav class="header-nav" aria-label="Primary navigation">
         <a class="nav-link hide-xs" href="#guide">How to run</a>
         <a class="nav-link hide-xs" href="#safeguards">Architecture</a>
+        <a class="nav-link hide-xs" href="#faq">FAQ</a>
         <a class="nav-link" href="https://github.com/efekirbas/GitHubUnfollowers" target="_blank" rel="noreferrer">
           Repository
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1188,7 +1436,7 @@
 
           <h1>See who does not follow you back on GitHub</h1>
           <p class="hero-lead">
-            Copy the standalone bundle, paste it into your developer console while signed in on github.com, protect accounts in a local whitelist, and unfollow selected users directly in your browser.
+            GitHub Unfollowers is an open-source browser console script that compares your following and followers lists on github.com, excludes organizations, stores a local whitelist, and unfollows selected accounts without OAuth tokens or extensions.
           </p>
 
           <div class="hero-actions">
@@ -1284,7 +1532,7 @@
     <section id="guide" class="section section--stage">
       <div class="shell">
         <div class="section-head">
-          <h2>Run it in three steps</h2>
+          <h2>How to check GitHub unfollowers in three steps</h2>
           <p class="section-sub">
             Works on Chromium and Firefox desktop browsers without extensions or OAuth tokens.
           </p>
@@ -1328,10 +1576,10 @@
       </div>
     </section>
 
-    <section id="safeguards" class="section section--final">
+    <section id="safeguards" class="section section--stage">
       <div class="shell split-grid">
         <div>
-          <h2>Local execution details</h2>
+          <h2>How local execution works in your browser</h2>
           <p class="section-sub" style="margin-top: 12px;">
             Everything happens in the active browser tab against your existing GitHub session. No credentials leave your machine.
           </p>
@@ -1392,12 +1640,69 @@
         </div>
       </div>
     </section>
+
+    <section id="faq" class="section section--final">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Frequently asked questions</h2>
+          <p class="section-sub">
+            Direct answers about permissions, organization filtering, whitelist storage, and rate limits.
+          </p>
+        </div>
+
+        <div class="faq-grid">
+          <article class="faq-cell">
+            <h3 class="faq-q">How do I see who does not follow me back on GitHub?</h3>
+            <p class="faq-a">
+              Copy the compiled <span class="inline-code">dist.js</span> script from this page, sign in to <span class="inline-code">github.com</span>, open your browser developer console, paste the script, and press Enter. Click <span class="inline-code">Start scan</span> to compare your following and followers lists locally.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Does GitHub Unfollowers require an OAuth token or Personal Access Token?</h3>
+            <p class="faq-a">
+              No. The script runs inside your active <span class="inline-code">github.com</span> tab and reads <span class="inline-code">/{user}?tab=following</span> and <span class="inline-code">/{user}?tab=followers</span> through same-origin <span class="inline-code">fetch</span> requests. No tokens, passwords, or session cookies leave your browser.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Why are GitHub organizations excluded from non-followers by default?</h3>
+            <p class="faq-a">
+              GitHub organization accounts cannot follow users back. The scanner detects organization profiles automatically and hides them in the Non-followers view by default, with an <span class="inline-code">Include organizations</span> filter when you want to inspect them.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Where is my whitelist stored and how can I back it up?</h3>
+            <p class="faq-a">
+              Protected handles stay in your browser under the <span class="inline-code">localStorage</span> key <span class="inline-code">iu_whitelisted-results</span> and cannot be selected for unfollowing. Open Settings or <span class="inline-code">Manage whitelist (JSON)</span> to export a JSON backup or restore handles in merge or replace mode.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">How does the script avoid GitHub rate limits during batch unfollows?</h3>
+            <p class="faq-a">
+              Default pacing waits <span class="inline-code">1,000 ms</span> between scan pages (pausing <span class="inline-code">10,000 ms</span> every five pages) and <span class="inline-code">4,000 ms</span> between unfollow requests (pausing <span class="inline-code">300,000 ms</span> every five unfollows). You can adjust every interval inside Settings.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Can I run GitHub Unfollowers on a mobile browser?</h3>
+            <p class="faq-a">
+              Standard mobile browsers hide the developer console, so desktop Chromium or Firefox is recommended. On Android, sign in to <span class="inline-code">github.com</span> inside Eruda Android Browser, open its built-in console panel, and paste the copied script.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
       <span>GitHub Unfollowers · Not affiliated with or endorsed by GitHub</span>
       <div class="footer-links">
+        <a href="llms.txt">llms.txt</a>
+        <a href="sitemap.xml">Sitemap</a>
         <a href="https://github.com/efekirbas/GitHubUnfollowers/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
         <a href="https://github.com/efekirbas/GitHubUnfollowers" target="_blank" rel="noreferrer">Source on GitHub</a>
       </div>

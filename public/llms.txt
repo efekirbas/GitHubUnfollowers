@@ -1,0 +1,33 @@
+# GitHub Unfollowers
+
+> GitHub Unfollowers is a free, MIT-licensed browser console script that compares your following and followers lists inside an authenticated github.com tab to show who does not follow you back, filter mutuals and organization accounts, protect handles in a persistent localStorage JSON whitelist, and unfollow selected accounts in rate-limited batches without OAuth tokens, Personal Access Tokens, or browser extensions.
+
+## Quick Facts
+
+- Canonical site: https://efekirbas.github.io/GitHubUnfollowers/
+- Compiled console bundle: https://efekirbas.github.io/GitHubUnfollowers/dist/dist.js
+- Source repository: https://github.com/efekirbas/GitHubUnfollowers
+- License: MIT (https://github.com/efekirbas/GitHubUnfollowers/blob/main/LICENSE)
+- Author: Efe Kirbas (https://github.com/efekirbas)
+- Supported environments: Desktop Chromium and Firefox browsers via DevTools Console; Android via Eruda Android Browser.
+- Privacy and execution model: Executes strictly inside the user's active github.com tab using same-origin fetch requests and browser localStorage. Zero external API servers, proxies, OAuth apps, or telemetry.
+
+## How to Use
+
+1. Open https://efekirbas.github.io/GitHubUnfollowers/ and click `Copy script` to copy the compiled `dist.js` bundle.
+2. Sign in to https://github.com and open the browser developer console (`Ctrl+Shift+J` on Windows/Linux or `Cmd+Option+I` on macOS; type `allow pasting` once if Chrome or Edge prompts).
+3. Paste the script, press Enter, and click `Start scan` to inspect Non-followers, All following, and Mutuals, manage your local whitelist, or unfollow selected accounts.
+
+## Core Capabilities
+
+- **Three network views**: Switch between `Non-followers`, `All following`, and `Mutuals` with live search and pagination (50 accounts per page).
+- **Organization detection**: Automatically detects GitHub organization accounts (`data-hovercard-type="organization"`) and excludes them from `Non-followers` by default because organizations cannot follow users back, with an `Include organizations` toggle.
+- **Persistent JSON whitelist**: Stores protected usernames in `localStorage` under `iu_whitelisted-results`, blocks whitelisted accounts from selection, and supports JSON backup export plus merge or replace import.
+- **Rate-limit safeguards**: Uses configurable delays (`1,000 ms` between scan pages, `10,000 ms` pause every 5 scan pages, `4,000 ms` between unfollows, `300,000 ms` cooldown every 5 unfollows).
+- **GitHub-native monochrome UI**: Automatically syncs with GitHub's active dark or light color mode (`data-color-mode` / `prefers-color-scheme`) with a manual header toggle stored under `iu_theme`.
+
+## Documentation & Discovery
+
+- [Full LLM Technical Reference](https://efekirbas.github.io/GitHubUnfollowers/llms-full.txt): Complete architecture details, storage keys, comparison against OAuth/PAT tools, and troubleshooting Q&A.
+- [Landing Page & Console Bundle](https://efekirbas.github.io/GitHubUnfollowers/): Interactive bundle viewer, UI preview, three-step guide, and FAQ.
+- [GitHub Repository](https://github.com/efekirbas/GitHubUnfollowers): TypeScript and Preact source code (`src/`), build scripts, and MIT license.

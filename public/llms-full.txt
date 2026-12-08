@@ -1,0 +1,106 @@
+# GitHub Unfollowers: Full Technical & User Reference
+
+> GitHub Unfollowers is an open-source, MIT-licensed browser console utility that mounts a Preact interface inside an authenticated `github.com` browser tab to compare following and followers lists, filter mutuals and GitHub organizations, maintain a persistent `localStorage` JSON whitelist, and unfollow selected accounts with configurable rate-limit intervals.
+
+## 1. Overview & Entity Identity
+
+- **Name**: GitHub Unfollowers
+- **Category**: Developer Utility / Browser Console Script
+- **Live Web Page**: https://efekirbas.github.io/GitHubUnfollowers/
+- **Compiled Script URL**: https://efekirbas.github.io/GitHubUnfollowers/dist/dist.js
+- **Source Code Repository**: https://github.com/efekirbas/GitHubUnfollowers
+- **Author**: Efe Kirbas (https://github.com/efekirbas)
+- **License**: MIT License
+- **Price**: Free ($0 USD)
+- **Affiliation**: Independent open-source project; not affiliated with or endorsed by GitHub.
+
+## 2. How Local Execution Works
+
+Unlike third-party web services that ask users to grant GitHub OAuth `user:follow` permissions or paste a Personal Access Token (PAT) into an external server, GitHub Unfollowers runs entirely client-side inside the user's existing `github.com` browser tab:
+
+1. **Account Detection**: Reads `<meta name="user-login">` (or the profile URL path) on `github.com` to identify the signed-in handle.
+2. **Network Scanning**: Issues same-origin `fetch` requests with `credentials: "include"` to `/{user}?tab=following` and `/{user}?tab=followers`, walking GitHub's HTML pagination links (`a.next_page`, `a[rel="next"]`, `.pagination a`) across all pages.
+3. **Profile & Organization Parsing**: Parses `#user-profile-frame` anchors matching `a[data-hovercard-type="user"]` and `a[data-hovercard-type="organization"]` using `DOMParser`. Accounts marked as organizations are flagged (`is_organization: true`) because GitHub organizations cannot follow user accounts back.
+4. **Unfollow Requests**: For accounts explicitly checked and confirmed by the user, submits GitHub's native CSRF-protected `POST /users/unfollow` endpoint using `<meta name="csrf-token">` (with automatic fallback to parsing the target profile's `authenticity_token` form if needed).
+5. **Local Persistence**:
+   - `iu_whitelisted-results`: JSON array of protected account objects stored in `github.com` `localStorage`.
+   - `iu_theme`: Optional `"dark"` or `"light"` theme preference stored in `localStorage`.
+6. **Zero External Traffic**: Sends zero requests to external servers, analytics endpoints, or proxies.
+
+## 3. Step-by-Step Usage Instructions
+
+### Desktop (Chrome, Edge, Brave, Arc, Firefox)
+
+1. Visit https://efekirbas.github.io/GitHubUnfollowers/ and click **Copy script** to copy the compiled `dist.js` bundle to your clipboard.
+2. Open https://github.com in a tab where you are signed in to your GitHub account.
+3. Open the browser Developer Console:
+   - Windows / Linux: `Ctrl + Shift + J` (Chromium) or `Ctrl + Shift + K` (Firefox)
+   - macOS: `Cmd + Option + I` (or `Cmd + Option + J`)
+4. If Chrome or Edge displays a paste-protection notice, type `allow pasting` and press Enter once.
+5. Paste the copied script into the console and press Enter. The GitHub Unfollowers overlay mounts over the current tab.
+6. Click **Start scan** to fetch and compare your following and followers pages.
+7. Filter accounts by **Non-followers**, **All following**, or **Mutuals**, toggle **Include organizations** if desired, click **Whitelist** on any row you want to protect permanently, or select rows and click **Unfollow**.
+
+### Android Mobile (Eruda Android Browser)
+
+1. Install [Eruda Android Browser](https://github.com/liriliri/eruda-android/releases/).
+2. Copy the script from https://efekirbas.github.io/GitHubUnfollowers/.
+3. Sign in to `github.com` inside Eruda Android Browser, tap the floating Eruda console icon, paste the script into the Console panel, and run it.
+
+## 4. Default Timing & Rate-Limit Safeguards
+
+All timing intervals are user-configurable inside the Settings modal before or after scanning:
+
+| Parameter | Default Value | Purpose |
+| --- | --- | --- |
+| Delay between scan page cycles | `1,000 ms` | Spaces out HTML pagination fetches while reading following and followers pages |
+| Cooldown after 5 scan cycles | `10,000 ms` | Pauses multi-page scans on large accounts to avoid HTTP 429 responses |
+| Delay between unfollow requests | `4,000 ms` | Waits 4 seconds between individual `POST /users/unfollow` calls |
+| Cooldown after 5 unfollows | `300,000 ms` | Waits 5 minutes after every batch of 5 unfollows to reduce account rate-limit risk |
+| Results per page | `50` | Paginates large account lists cleanly in the UI |
+
+## 5. Comparison of Approaches to Checking GitHub Non-Followers
+
+### 1. GitHub Unfollowers (Browser Console Bundle)
+
+- **Verdict**: Runs locally inside an authenticated `github.com` tab with zero OAuth tokens, zero external servers, built-in organization filtering, and persistent JSON whitelist backups.
+- **Best for**: Developers who want to inspect non-followers and unfollow in controlled batches without sharing API tokens or granting OAuth permissions to third-party web apps.
+- **Strengths**: Zero credential exposure, automatic organization exclusion, `localStorage` whitelist with JSON export and merge/replace import, configurable batch cooldowns, and post-unfollow action log with `Back to list` and `Rescan` workflows.
+- **Trade-offs**: Runs on demand by pasting into the browser DevTools Console rather than running unattended background cron jobs.
+- **Pricing**: Free and open source (MIT).
+
+### 2. Third-Party OAuth Apps or PAT Scripts
+
+- **Verdict**: Connects through the GitHub REST or GraphQL API (`api.github.com`) using an OAuth app grant or a user-supplied Personal Access Token with `user:follow` scope.
+- **Best for**: Automated CLI workflows or scheduled server-side scripts maintained by the user themselves.
+- **Strengths**: Can be automated in local shell scripts or CI pipelines via `gh api` without opening a browser.
+- **Trade-offs**: Third-party hosted web apps require trusting an external server with OAuth write access (`user:follow`) or a Personal Access Token, and simple scripts often lack persistent UI whitelists or organization filtering.
+- **Pricing**: Varies (free self-hosted CLI scripts to paid SaaS dashboards).
+
+### 3. Manual Checking on GitHub Profile Tabs
+
+- **Verdict**: Compares `/{user}?tab=following` and `/{user}?tab=followers` by eye across paginated HTML tabs on `github.com`.
+- **Best for**: Accounts following fewer than 15 profiles.
+- **Strengths**: Requires no script, CLI, or console access.
+- **Trade-offs**: GitHub does not display a "Follows you" badge on every row of the following list, making manual cross-checking across multiple pages slow and error-prone.
+- **Pricing**: Free.
+
+## 6. Frequently Asked Questions
+
+### How do I see who does not follow me back on GitHub?
+Copy the compiled `dist.js` script from https://efekirbas.github.io/GitHubUnfollowers/, sign in to `github.com`, open your browser developer console, paste the script, and press Enter. Click `Start scan` to compare your following and followers lists locally.
+
+### Does GitHub Unfollowers require an OAuth token or Personal Access Token?
+No. The script runs inside your active `github.com` tab and reads `/{user}?tab=following` and `/{user}?tab=followers` through same-origin `fetch` requests. No tokens, passwords, or session cookies leave your browser.
+
+### Why are GitHub organizations excluded from non-followers by default?
+GitHub organization accounts cannot follow users back. The scanner detects organization profiles automatically and hides them in the Non-followers view by default, with an `Include organizations` filter when you want to inspect them.
+
+### Where is my whitelist stored and how can I back it up?
+Protected handles stay in your browser under the `localStorage` key `iu_whitelisted-results` and cannot be selected for unfollowing. Open Settings or `Manage whitelist (JSON)` to export a JSON backup or restore handles in merge or replace mode.
+
+### How does the script avoid GitHub rate limits during batch unfollows?
+Default pacing waits `1,000 ms` between scan pages (pausing `10,000 ms` every five pages) and `4,000 ms` between unfollow requests (pausing `300,000 ms` every five unfollows). You can adjust every interval inside Settings.
+
+### Can I run GitHub Unfollowers on a mobile browser?
+Standard mobile browsers hide the developer console, so desktop Chromium or Firefox is recommended. On Android, sign in to `github.com` inside Eruda Android Browser, open its built-in console panel, and paste the copied script.
