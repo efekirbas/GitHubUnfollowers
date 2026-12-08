@@ -15,7 +15,7 @@ This version works on github.com and reads your followers/following pages in you
 
 2. Press the COPY button to copy the code.
 
-<img width="1906" height="867" alt="image" src="https://github.com/user-attachments/assets/c3f6c98a-a4d4-48e0-a675-5009a4d7f340" />
+<img width="1902" height="857" alt="image" src="https://github.com/user-attachments/assets/98718032-023c-42f5-aa41-fce315678bce" />
 
 3. Go to GitHub website and log in to your account
 
@@ -25,7 +25,7 @@ This version works on github.com and reads your followers/following pages in you
 
 5. Paste the code and you'll see this interface:
 
-<img width="1917" height="852" alt="image" src="https://github.com/user-attachments/assets/b24ae554-de47-45ea-9d9e-f0e93e635f5e" />
+<img width="1917" height="848" alt="image" src="https://github.com/user-attachments/assets/41ab27d2-ec4f-4f56-8e51-7b32192b548e" />
 
 6. Click "Start Scan" to start scanning
 
