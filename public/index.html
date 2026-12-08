@@ -224,36 +224,41 @@
       --bg-canvas: #0d1117;
       --bg-surface: #161b22;
       --bg-elevated: #21262d;
-      --bg-raised: #292f38;
+      --bg-raised: #282e36;
       --bg-tab-active: #21262d;
       --bg-header: rgba(13, 17, 23, 0.97);
+      --bg-code: rgba(110, 118, 129, 0.22);
 
       --border-subtle: rgba(240, 246, 252, 0.09);
       --border-default: rgba(240, 246, 252, 0.15);
       --border-strong: rgba(240, 246, 252, 0.26);
+      --border-code: rgba(240, 246, 252, 0.13);
 
       --top-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
       --keycap-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
 
       --text-primary: #f0f6fc;
-      --text-secondary: #9198a1;
-      --text-muted: #7d8590;
+      --text-secondary: #a2aab5;
+      --text-muted: #939ca6;
 
       --accent-solid: #f0f6fc;
       --accent-hover: #ffffff;
       --accent-ink: #f0f6fc;
       --accent-on: #0d1117;
       --accent-soft: rgba(240, 246, 252, 0.08);
+      --accent-soft-hover: rgba(240, 246, 252, 0.14);
       --accent-border: rgba(240, 246, 252, 0.24);
       --focus-ring: #58a6ff;
 
       --logo-bg: #161b22;
       --logo-border: rgba(240, 246, 252, 0.22);
-      --logo-figure: #9198a1;
+      --logo-figure: #9da5b0;
       --logo-dash: #f0f6fc;
 
       --status-positive: #3fb950;
-      --status-positive-solid: #238636;
+      --status-positive-solid: #1f7a32;
+      --status-positive-solid-hover: #238636;
+      --status-positive-on: #ffffff;
       --status-positive-soft: rgba(63, 185, 80, 0.12);
       --status-positive-border: rgba(63, 185, 80, 0.28);
       --status-danger: #f85149;
@@ -276,46 +281,51 @@
 
     html[data-theme="light"] {
       color-scheme: light;
-      --bg-deep: #eef1f5;
+      --bg-deep: #eaeef2;
       --bg-canvas: #ffffff;
       --bg-surface: #f6f8fa;
       --bg-elevated: #ffffff;
-      --bg-raised: #eaeef2;
+      --bg-raised: #e4e9ef;
       --bg-tab-active: #ffffff;
       --bg-header: rgba(255, 255, 255, 0.97);
+      --bg-code: rgba(175, 184, 193, 0.26);
 
       --border-subtle: rgba(31, 35, 40, 0.09);
       --border-default: rgba(31, 35, 40, 0.16);
       --border-strong: rgba(31, 35, 40, 0.28);
+      --border-code: rgba(31, 35, 40, 0.14);
 
       --top-shine: 0 1px 2px rgba(31, 35, 40, 0.07);
       --keycap-shadow: 0 1px 0 rgba(31, 35, 40, 0.1);
 
       --text-primary: #1f2328;
-      --text-secondary: #59636e;
-      --text-muted: #656d76;
+      --text-secondary: #4d5560;
+      --text-muted: #57606a;
 
       --accent-solid: #1f2328;
       --accent-hover: #32383f;
       --accent-ink: #1f2328;
       --accent-on: #ffffff;
-      --accent-soft: rgba(31, 35, 40, 0.06);
-      --accent-border: rgba(31, 35, 40, 0.22);
+      --accent-soft: rgba(31, 35, 40, 0.07);
+      --accent-soft-hover: rgba(31, 35, 40, 0.12);
+      --accent-border: rgba(31, 35, 40, 0.24);
       --focus-ring: #0969da;
 
       --logo-bg: #f6f8fa;
       --logo-border: rgba(31, 35, 40, 0.2);
-      --logo-figure: #656d76;
+      --logo-figure: #57606a;
       --logo-dash: #1f2328;
 
-      --status-positive: #1a7f37;
-      --status-positive-solid: #1f883d;
-      --status-positive-soft: rgba(26, 127, 55, 0.1);
-      --status-positive-border: rgba(26, 127, 55, 0.26);
-      --status-danger: #cf222e;
-      --status-danger-soft: rgba(207, 34, 46, 0.08);
-      --status-danger-border: rgba(207, 34, 46, 0.24);
-      --status-warning: #9a6700;
+      --status-positive: #157130;
+      --status-positive-solid: #1a7f37;
+      --status-positive-solid-hover: #14692c;
+      --status-positive-on: #ffffff;
+      --status-positive-soft: rgba(21, 113, 48, 0.1);
+      --status-positive-border: rgba(21, 113, 48, 0.26);
+      --status-danger: #c11f2b;
+      --status-danger-soft: rgba(193, 31, 43, 0.08);
+      --status-danger-border: rgba(193, 31, 43, 0.24);
+      --status-warning: #825600;
     }
 
     *,
@@ -576,6 +586,7 @@
 
     .btn-primary:hover:not(:disabled) {
       background-color: var(--accent-hover);
+      color: var(--accent-on);
     }
 
     .btn-primary:active:not(:disabled) {
@@ -589,7 +600,16 @@
 
     .btn-primary.is-copied {
       background-color: var(--status-positive-solid);
-      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--status-positive-on);
+    }
+
+    .btn-primary.is-copied:hover:not(:disabled),
+    .btn-primary.is-copied:focus-visible,
+    .btn-primary.is-copied:active:not(:disabled) {
+      background-color: var(--status-positive-solid-hover);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: var(--status-positive-on);
     }
 
     .btn-secondary {
@@ -611,6 +631,7 @@
     .btn-secondary:hover:not(:disabled) {
       background-color: var(--bg-raised);
       border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
     .btn-secondary:active:not(:disabled) {
@@ -908,6 +929,11 @@
       font-size: 0.75rem;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .preview-tab:hover {
+      color: var(--text-primary);
     }
 
     .preview-tab[aria-pressed="true"] {
@@ -1000,6 +1026,12 @@
     .preview-toggle[aria-pressed="true"] {
       border-color: var(--accent-border);
       background-color: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .preview-toggle[aria-pressed="true"]:hover {
+      border-color: var(--border-strong);
+      background-color: var(--accent-soft-hover);
       color: var(--text-primary);
     }
 
@@ -1111,8 +1143,8 @@
       font-size: 0.8125rem;
       padding: 2px 6px;
       border-radius: var(--radius-xs);
-      background-color: var(--bg-deep);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-code);
       color: var(--text-primary);
     }
 
@@ -1739,7 +1771,10 @@
     updateThemeA11y();
 
     const copyBtn = document.getElementById("copyBtn");
+    const copyBtnIcon = document.getElementById("copyBtnIcon");
     const copyBtnText = document.getElementById("copyBtnText");
+    const copyIconMarkup = '<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />';
+    const checkIconMarkup = '<polyline points="20 6 9 17 4 12" />';
     const copyFeedback = document.getElementById("copyFeedback");
     const codeEl = document.getElementById("code");
     const bundleStatusDot = document.getElementById("bundleStatusDot");
@@ -1800,6 +1835,7 @@
         const text = await getBundle(false);
         await navigator.clipboard.writeText(text);
         copyBtn.classList.add("is-copied");
+        if (copyBtnIcon) copyBtnIcon.innerHTML = checkIconMarkup;
         copyBtnText.textContent = "Copied to clipboard";
         copyFeedback.className = "copy-feedback copy-feedback--success";
         copyFeedback.textContent = "Full script copied. Open github.com, open Console, paste, and press Enter.";
@@ -1807,9 +1843,12 @@
         if (copyResetTimer) clearTimeout(copyResetTimer);
         copyResetTimer = setTimeout(() => {
           copyBtn.classList.remove("is-copied");
+          if (copyBtnIcon) copyBtnIcon.innerHTML = copyIconMarkup;
           copyBtnText.textContent = "Copy script";
         }, 2400);
       } catch (e) {
+        copyBtn.classList.remove("is-copied");
+        if (copyBtnIcon) copyBtnIcon.innerHTML = copyIconMarkup;
         copyFeedback.className = "copy-feedback copy-feedback--error";
         copyFeedback.textContent = "Clipboard write failed: " + (e && e.message ? e.message : "Check browser clipboard permissions");
         copyBtnText.textContent = "Copy script";

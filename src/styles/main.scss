@@ -3,40 +3,44 @@
 :root,
 html[data-iu-theme="dark"],
 #main.iu[data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: dark !important;
   --iu-bg-deep: #090c10;
   --iu-bg-canvas: #0d1117;
   --iu-bg-surface: #161b22;
   --iu-bg-elevated: #21262d;
-  --iu-bg-raised: #292f38;
+  --iu-bg-raised: #282e36;
+  --iu-bg-control: #21262d;
+  --iu-bg-control-hover: #282e36;
+  --iu-bg-code: rgba(110, 118, 129, 0.22);
   --iu-bg-tab-active: #21262d;
   --iu-bg-header: rgba(22, 27, 34, 0.96);
   --iu-bg-backdrop: rgba(1, 4, 9, 0.76);
 
   --iu-border-subtle: rgba(240, 246, 252, 0.09);
-  --iu-border-default: rgba(240, 246, 252, 0.15);
-  --iu-border-strong: rgba(240, 246, 252, 0.26);
+  --iu-border-default: rgba(240, 246, 252, 0.16);
+  --iu-border-strong: rgba(240, 246, 252, 0.28);
+  --iu-border-code: rgba(240, 246, 252, 0.13);
 
   --iu-top-shine: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --iu-shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.55);
   --iu-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.45);
 
   --iu-text-primary: #f0f6fc;
-  --iu-text-secondary: #9198a1;
-  --iu-text-muted: #7d8590;
+  --iu-text-secondary: #a2aab5;
+  --iu-text-muted: #939ca6;
 
   --iu-accent-solid: #f0f6fc;
   --iu-accent-hover: #ffffff;
   --iu-accent-on: #0d1117;
   --iu-accent-ink: #f0f6fc;
-  --iu-accent-soft: rgba(240, 246, 252, 0.07);
-  --iu-accent-soft-hover: rgba(240, 246, 252, 0.12);
-  --iu-accent-border: rgba(240, 246, 252, 0.22);
+  --iu-accent-soft: rgba(240, 246, 252, 0.08);
+  --iu-accent-soft-hover: rgba(240, 246, 252, 0.14);
+  --iu-accent-border: rgba(240, 246, 252, 0.24);
   --iu-focus-ring: #58a6ff;
 
   --iu-logo-bg: #161b22;
   --iu-logo-border: rgba(240, 246, 252, 0.22);
-  --iu-logo-figure: #9198a1;
+  --iu-logo-figure: #9da5b0;
   --iu-logo-dash: #f0f6fc;
 
   --iu-positive: #3fb950;
@@ -57,12 +61,15 @@ html[data-iu-theme="dark"],
 
 html[data-iu-theme="light"],
 #main.iu[data-theme="light"] {
-  color-scheme: light;
-  --iu-bg-deep: #eef1f5;
+  color-scheme: light !important;
+  --iu-bg-deep: #eaeef2;
   --iu-bg-canvas: #f6f8fa;
   --iu-bg-surface: #ffffff;
   --iu-bg-elevated: #f6f8fa;
-  --iu-bg-raised: #eaeef2;
+  --iu-bg-raised: #e4e9ef;
+  --iu-bg-control: #ffffff;
+  --iu-bg-control-hover: #eaeef2;
+  --iu-bg-code: rgba(175, 184, 193, 0.26);
   --iu-bg-tab-active: #ffffff;
   --iu-bg-header: rgba(255, 255, 255, 0.96);
   --iu-bg-backdrop: rgba(31, 35, 40, 0.42);
@@ -70,43 +77,44 @@ html[data-iu-theme="light"],
   --iu-border-subtle: rgba(31, 35, 40, 0.09);
   --iu-border-default: rgba(31, 35, 40, 0.16);
   --iu-border-strong: rgba(31, 35, 40, 0.28);
+  --iu-border-code: rgba(31, 35, 40, 0.14);
 
-  --iu-top-shine: 0 1px 2px rgba(31, 35, 40, 0.07);
+  --iu-top-shine: 0 1px 2px rgba(31, 35, 40, 0.06);
   --iu-shadow-modal: 0 16px 40px rgba(31, 35, 40, 0.16);
   --iu-shadow-toast: 0 8px 24px rgba(31, 35, 40, 0.12);
 
   --iu-text-primary: #1f2328;
-  --iu-text-secondary: #59636e;
-  --iu-text-muted: #656d76;
+  --iu-text-secondary: #4d5560;
+  --iu-text-muted: #57606a;
 
   --iu-accent-solid: #1f2328;
   --iu-accent-hover: #32383f;
   --iu-accent-on: #ffffff;
   --iu-accent-ink: #1f2328;
-  --iu-accent-soft: rgba(31, 35, 40, 0.06);
-  --iu-accent-soft-hover: rgba(31, 35, 40, 0.1);
-  --iu-accent-border: rgba(31, 35, 40, 0.22);
+  --iu-accent-soft: rgba(31, 35, 40, 0.07);
+  --iu-accent-soft-hover: rgba(31, 35, 40, 0.12);
+  --iu-accent-border: rgba(31, 35, 40, 0.24);
   --iu-focus-ring: #0969da;
 
   --iu-logo-bg: #f6f8fa;
   --iu-logo-border: rgba(31, 35, 40, 0.2);
-  --iu-logo-figure: #656d76;
+  --iu-logo-figure: #57606a;
   --iu-logo-dash: #1f2328;
 
-  --iu-positive: #1a7f37;
-  --iu-positive-soft: rgba(26, 127, 55, 0.1);
-  --iu-positive-border: rgba(26, 127, 55, 0.28);
+  --iu-positive: #157130;
+  --iu-positive-soft: rgba(21, 113, 48, 0.1);
+  --iu-positive-border: rgba(21, 113, 48, 0.28);
 
   --iu-danger-solid: #cf222e;
   --iu-danger-hover: #a40e26;
-  --iu-danger-text: #cf222e;
-  --iu-danger-soft: rgba(207, 34, 46, 0.08);
-  --iu-danger-soft-hover: rgba(207, 34, 46, 0.14);
-  --iu-danger-border: rgba(207, 34, 46, 0.25);
+  --iu-danger-text: #c11f2b;
+  --iu-danger-soft: rgba(193, 31, 43, 0.08);
+  --iu-danger-soft-hover: rgba(193, 31, 43, 0.14);
+  --iu-danger-border: rgba(193, 31, 43, 0.25);
 
-  --iu-warning: #9a6700;
-  --iu-warning-soft: rgba(154, 103, 0, 0.1);
-  --iu-warning-border: rgba(154, 103, 0, 0.28);
+  --iu-warning: #825600;
+  --iu-warning-soft: rgba(130, 86, 0, 0.1);
+  --iu-warning-border: rgba(130, 86, 0, 0.28);
 }
 
 html,
@@ -146,12 +154,73 @@ body {
 
   input[type="checkbox"],
   input[type="radio"] {
-    accent-color: variables.$accent-solid;
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    background-color: variables.$bg-control;
+    border: 1.5px solid variables.$border-strong;
     cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 120ms variables.$ease-out, border-color 120ms variables.$ease-out;
+
+    &:hover:not(:disabled) {
+      border-color: variables.$text-secondary;
+    }
+
+    &:checked {
+      background-color: variables.$accent-solid;
+      border-color: variables.$accent-solid;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
 
     &:focus-visible {
       outline: 2px solid variables.$focus-ring;
       outline-offset: 2px;
+    }
+  }
+
+  input[type="checkbox"] {
+    border-radius: 4px;
+
+    &::after {
+      content: "";
+      width: 4px;
+      height: 8px;
+      border-right: 2px solid variables.$accent-on;
+      border-bottom: 2px solid variables.$accent-on;
+      transform: translateY(-1px) rotate(45deg) scale(0);
+      transition: transform 100ms variables.$ease-out;
+    }
+
+    &:checked::after {
+      transform: translateY(-1px) rotate(45deg) scale(1);
+    }
+  }
+
+  input[type="radio"] {
+    border-radius: 50%;
+
+    &::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: variables.$accent-on;
+      transform: scale(0);
+      transition: transform 100ms variables.$ease-out;
+    }
+
+    &:checked::after {
+      transform: scale(1);
     }
   }
 
@@ -280,6 +349,13 @@ body {
       color: variables.$text-muted;
     }
 
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+
     &:focus {
       outline: none;
       border-color: variables.$border-strong;
@@ -330,13 +406,15 @@ body {
     height: 32px;
     padding: 0 10px;
     border-radius: variables.$radius-sm;
-    background-color: variables.$bg-elevated;
+    background-color: variables.$bg-control;
     border: 1px solid variables.$border-default;
+    box-shadow: variables.$top-shine;
     color: variables.$text-secondary;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
     user-select: none;
+    transition: background-color 140ms variables.$ease-out, border-color 140ms variables.$ease-out, color 140ms variables.$ease-out;
 
     input[type="checkbox"] {
       width: 15px;
@@ -345,6 +423,7 @@ body {
     }
 
     &:hover {
+      background-color: variables.$bg-control-hover;
       color: variables.$text-primary;
       border-color: variables.$border-strong;
     }
@@ -615,10 +694,11 @@ body {
     padding: 0;
     border-radius: variables.$radius-sm;
     border: 1px solid variables.$border-default;
-    background-color: variables.$bg-elevated;
+    background-color: variables.$bg-control;
+    box-shadow: variables.$top-shine;
     color: variables.$text-primary;
     cursor: pointer;
-    transition: background-color 140ms variables.$ease-out;
+    transition: background-color 140ms variables.$ease-out, border-color 140ms variables.$ease-out;
 
     &:disabled {
       opacity: 0.4;
@@ -632,7 +712,8 @@ body {
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        background-color: variables.$bg-raised;
+        background-color: variables.$bg-control-hover;
+        border-color: variables.$border-strong;
       }
     }
   }
@@ -1016,7 +1097,7 @@ body {
     align-items: center;
     padding: 1px 6px;
     border-radius: variables.$radius-xs;
-    background-color: variables.$bg-elevated;
+    background-color: variables.$bg-control;
     border: 1px solid variables.$border-default;
     font-family: variables.$font-mono;
     font-size: 11px;
@@ -1378,7 +1459,7 @@ body {
     justify-content: flex-end;
     gap: 10px;
     padding: 14px 20px;
-    background-color: variables.$bg-elevated;
+    background-color: variables.$bg-canvas;
     border-top: 1px solid variables.$border-subtle;
   }
 

@@ -6,7 +6,6 @@ const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'docs');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DIST_DIR = path.join(ROOT, 'dist');
-const ASSETS_DIR = path.join(ROOT, 'assets');
 
 function rmrf(p) {
   if (!fs.existsSync(p)) return;
@@ -38,8 +37,6 @@ function copyDir(src, dest) {
   copyDir(PUBLIC_DIR, DOCS);
   // Ensure dist under docs/dist -> copy bundle
   copyDir(DIST_DIR, path.join(DOCS, 'dist'));
-  // Copy assets if present (for README images on GH pages)
-  copyDir(ASSETS_DIR, path.join(DOCS, 'assets'));
 
   // Ensure index.html can fetch dist/dist.js. If paths were relative like ../dist/dist.js, rewrite to dist/dist.js
   const indexPath = path.join(DOCS, 'index.html');
