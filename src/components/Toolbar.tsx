@@ -2,7 +2,7 @@ import React, { ChangeEvent } from 'react';
 import { State } from '../model/state';
 import { assertUnreachable, copyListToClipboard, getUsersForDisplay } from '../utils/utils';
 import { SettingIcon } from './icons/SettingIcon';
-import { CloseIcon, CopyIcon, SearchIcon } from './icons/ActionIcons';
+import { CloseIcon, CopyIcon, MoonIcon, RefreshIcon, SearchIcon, SunIcon } from './icons/ActionIcons';
 import { Logo } from './icons/Logo';
 
 interface ToolBarProps {
@@ -10,7 +10,10 @@ interface ToolBarProps {
   state: State;
   setState: (state: State) => void;
   toggleAllUsers: (e: ChangeEvent<HTMLInputElement>) => void;
+  onRescan: () => void;
   onOpenSettings: () => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
   onNotify: (text: string, style?: 'success' | 'error' | 'warning' | 'info') => void;
 }
 
@@ -19,7 +22,10 @@ export const Toolbar = ({
   state,
   setState,
   toggleAllUsers,
+  onRescan,
   onOpenSettings,
+  theme,
+  onToggleTheme,
   onNotify,
 }: ToolBarProps) => {
   const displayedUsers =
@@ -62,6 +68,8 @@ export const Toolbar = ({
       onNotify(`Clipboard write failed: ${(e as Error).message}`, 'error');
     }
   };
+
+  const nextThemeLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 
   return (
     <header className='app-header'>
@@ -161,21 +169,41 @@ export const Toolbar = ({
                 <span>Copy list</span>
               </button>
 
-              <SettingIcon onClickLogo={onOpenSettings} />
+              <button
+                type='button'
+                className='iu-btn iu-btn--secondary iu-btn--sm'
+                onClick={onRescan}
+                disabled={isActiveProcess}
+                title='Rescan GitHub following and followers'
+              >
+                <RefreshIcon />
+                <span>Rescan</span>
+              </button>
             </>
           )}
 
           {state.status === 'initial' && (
-            <>
-              <button
-                type='button'
-                className='iu-btn iu-btn--ghost iu-btn--sm'
-                onClick={() => location.reload()}
-              >
-                Exit to GitHub
-              </button>
-              <SettingIcon onClickLogo={onOpenSettings} />
-            </>
+            <button
+              type='button'
+              className='iu-btn iu-btn--ghost iu-btn--sm'
+              onClick={() => location.reload()}
+            >
+              Exit to GitHub
+            </button>
+          )}
+
+          <button
+            type='button'
+            className='iu-icon-btn'
+            onClick={onToggleTheme}
+            aria-label={nextThemeLabel}
+            title={nextThemeLabel}
+          >
+            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+          </button>
+
+          {state.status !== 'unfollowing' && (
+            <SettingIcon onClickLogo={onOpenSettings} />
           )}
         </div>
       </div>

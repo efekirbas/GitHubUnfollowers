@@ -1,15 +1,21 @@
 import React from 'react';
 import { getUnfollowLogForDisplay } from '../utils/utils';
 import { State } from '../model/state';
-import { AlertIcon, CheckIcon, ExternalLinkIcon } from './icons/ActionIcons';
+import { AlertIcon, CheckIcon, ExternalLinkIcon, RefreshIcon } from './icons/ActionIcons';
 
 interface UnfollowingProps {
   state: State;
   handleUnfollowFilter: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onReturnToStart: () => void;
+  onBackToResults: () => void;
+  onRescan: () => void;
 }
 
-export const Unfollowing = ({ state, handleUnfollowFilter, onReturnToStart }: UnfollowingProps) => {
+export const Unfollowing = ({
+  state,
+  handleUnfollowFilter,
+  onBackToResults,
+  onRescan,
+}: UnfollowingProps) => {
   if (state.status !== 'unfollowing') {
     return null;
   }
@@ -64,13 +70,21 @@ export const Unfollowing = ({ state, handleUnfollowFilter, onReturnToStart }: Un
         </div>
 
         {isFinished && (
-          <div className='sidebar-footer-action'>
+          <div className='sidebar-footer-action sidebar-footer-stack'>
             <button
               type='button'
               className='iu-btn iu-btn--primary iu-btn--full'
-              onClick={onReturnToStart}
+              onClick={onBackToResults}
             >
-              Start new scan
+              Back to list
+            </button>
+            <button
+              type='button'
+              className='iu-btn iu-btn--secondary iu-btn--full'
+              onClick={onRescan}
+            >
+              <RefreshIcon />
+              <span>Rescan from GitHub</span>
             </button>
           </div>
         )}
@@ -78,11 +92,20 @@ export const Unfollowing = ({ state, handleUnfollowFilter, onReturnToStart }: Un
 
       <article className='unfollow-log-container'>
         {isFinished ? (
-          <div className='status-banner status-banner--success' role='status'>
-            <CheckIcon />
-            <span>
-              Unfollow batch complete: {succeededCount} succeeded, {failedCount} failed
+          <div className='status-banner status-banner--success status-banner--spread' role='status'>
+            <span className='status-banner-main'>
+              <CheckIcon />
+              <span>
+                Unfollow batch complete: {succeededCount} succeeded, {failedCount} failed
+              </span>
             </span>
+            <button
+              type='button'
+              className='iu-btn iu-btn--secondary iu-btn--sm'
+              onClick={onBackToResults}
+            >
+              Back to list
+            </button>
           </div>
         ) : (
           <div className='status-banner' role='status'>

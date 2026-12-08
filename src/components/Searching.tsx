@@ -121,7 +121,7 @@ export const Searching = ({
   const safePage = Math.min(state.page, maxPage);
   const pageUsers = getCurrentPageUnfollowers(usersForDisplay, safePage);
   const isScanning = state.percentage < 100 && !state.scanError;
-  const includeOrganizations = state.filter.showOrganizations !== false;
+  const includeOrganizations = Boolean(state.filter.showOrganizations);
 
   let currentLetter = '';
   const renderAlphabetHeading = (firstLetter: string) => {
@@ -157,14 +157,20 @@ export const Searching = ({
     }
     setConfirmUnfollow(false);
     setState({
-      ...state,
       status: 'unfollowing',
+      searchTerm: '',
       percentage: 0,
+      selectedResults: state.selectedResults,
       unfollowLog: [],
       filter: {
         showSucceeded: true,
         showFailed: true,
       },
+      previousResults: state.results,
+      followersCount: state.followersCount,
+      whitelistedResults: state.whitelistedResults,
+      previousTab: state.currentTab,
+      previousScanFilter: state.filter,
     });
   };
 

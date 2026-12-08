@@ -1,38 +1,48 @@
-// Dark Ink Token System
-$bg-deep: #07090d;
-$bg-canvas: #0b0e14;
-$bg-surface: #11151d;
-$bg-elevated: #181d27;
-$bg-raised: #202736;
+// Monochrome GitHub-Native Token System (CSS Custom Properties backed)
+$bg-deep: var(--iu-bg-deep);
+$bg-canvas: var(--iu-bg-canvas);
+$bg-surface: var(--iu-bg-surface);
+$bg-elevated: var(--iu-bg-elevated);
+$bg-raised: var(--iu-bg-raised);
+$bg-tab-active: var(--iu-bg-tab-active);
+$bg-header: var(--iu-bg-header);
+$bg-backdrop: var(--iu-bg-backdrop);
 
-$border-subtle: rgba(238, 240, 245, 0.08);
-$border-default: rgba(238, 240, 245, 0.13);
-$border-strong: rgba(238, 240, 245, 0.22);
+$border-subtle: var(--iu-border-subtle);
+$border-default: var(--iu-border-default);
+$border-strong: var(--iu-border-strong);
 
-$text-primary: #eef0f5;
-$text-secondary: #a3a9b8;
-$text-muted: #848da2;
+$top-shine: var(--iu-top-shine);
+$shadow-modal: var(--iu-shadow-modal);
+$shadow-toast: var(--iu-shadow-toast);
 
-$accent-solid: #22d3ee;
-$accent-hover: #47def5;
-$accent-ink: #38e2f7;
-$accent-on: #07090d;
-$accent-soft: rgba(34, 211, 238, 0.12);
-$accent-border: rgba(34, 211, 238, 0.28);
+$text-primary: var(--iu-text-primary);
+$text-secondary: var(--iu-text-secondary);
+$text-muted: var(--iu-text-muted);
 
-$status-positive: #34d399;
-$status-positive-soft: rgba(52, 211, 153, 0.12);
-$status-positive-border: rgba(52, 211, 153, 0.28);
+$accent-solid: var(--iu-accent-solid);
+$accent-hover: var(--iu-accent-hover);
+$accent-ink: var(--iu-accent-ink);
+$accent-on: var(--iu-accent-on);
+$accent-soft: var(--iu-accent-soft);
+$accent-soft-hover: var(--iu-accent-soft-hover);
+$accent-border: var(--iu-accent-border);
+$focus-ring: var(--iu-focus-ring);
 
-$status-danger: #dc2626;
-$status-danger-hover: #b91c1c;
-$status-danger-text: #f87171;
-$status-danger-soft: rgba(248, 113, 113, 0.12);
-$status-danger-border: rgba(248, 113, 113, 0.28);
+$status-positive: var(--iu-positive);
+$status-positive-soft: var(--iu-positive-soft);
+$status-positive-border: var(--iu-positive-border);
 
-$status-warning: #fbbf24;
-$status-warning-soft: rgba(251, 191, 36, 0.1);
-$status-warning-border: rgba(251, 191, 36, 0.26);
+$status-danger: var(--iu-danger-solid);
+$status-danger-hover: var(--iu-danger-hover);
+$status-danger-text: var(--iu-danger-text);
+$status-danger-soft: var(--iu-danger-soft);
+$status-danger-soft-hover: var(--iu-danger-soft-hover);
+$status-danger-border: var(--iu-danger-border);
+
+$status-warning: var(--iu-warning);
+$status-warning-soft: var(--iu-warning-soft);
+$status-warning-border: var(--iu-warning-border);
 
 $font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
 $font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;

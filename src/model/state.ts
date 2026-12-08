@@ -25,6 +25,11 @@ interface UnfollowingState {
   readonly selectedResults: readonly UserNode[];
   readonly unfollowLog: readonly UnfollowLogEntry[];
   readonly filter: UnfollowFilter;
+  readonly previousResults: readonly UserNode[];
+  readonly followersCount?: number;
+  readonly whitelistedResults: readonly UserNode[];
+  readonly previousTab: ScanningTab;
+  readonly previousScanFilter: ScanningFilter;
 }
 
 export type State = { readonly status: 'initial' } | ScanningState | UnfollowingState;

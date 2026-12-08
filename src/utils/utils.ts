@@ -46,7 +46,7 @@ export function getUsersForDisplay(
 ): readonly UserNode[] {
   const users: UserNode[] = [];
   const whitelistedLower = new Set(whitelistedResults.map(u => u.id.toLowerCase()));
-  const includeOrganizations = filter.showOrganizations !== false;
+  const includeOrganizations = Boolean(filter.showOrganizations);
 
   for (const result of results) {
     const isWhitelisted = whitelistedLower.has(result.id.toLowerCase());

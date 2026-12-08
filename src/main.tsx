@@ -28,6 +28,34 @@ import { Unfollowing } from './components/Unfollowing';
 import { Timings } from './model/timings';
 import { loadWhitelist, saveWhitelist } from './utils/whitelist-manager';
 
+type ThemeMode = 'dark' | 'light';
+const THEME_STORAGE_KEY = 'iu_theme';
+
+function detectInitialTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  const ghColorMode = document.documentElement.getAttribute('data-color-mode');
+  if (ghColorMode === 'light') {
+    return 'light';
+  }
+  if (ghColorMode === 'dark') {
+    return 'dark';
+  }
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    return 'light';
+  }
+  return 'dark';
+}
+
+const INITIAL_DETECTED_THEME: ThemeMode = detectInitialTheme();
+
 interface ToastState {
   readonly show: boolean;
   readonly text?: string;
@@ -38,10 +66,12 @@ function App() {
   const [state, setState] = useState<State>({
     status: 'initial',
   });
+  const [theme, setTheme] = useState<ThemeMode>(INITIAL_DETECTED_THEME);
   const [settingMenuOpen, setSettingMenuOpen] = useState(false);
   const [scanningPaused, setScanningPaused] = useState(false);
   const scanningPausedRef = useRef(false);
   const [scanAttempt, setScanAttempt] = useState(0);
+  const executedScanRef = useRef(0);
 
   const [toast, setToast] = useState<ToastState>({
     show: false,
@@ -54,6 +84,20 @@ function App() {
     timeBetweenUnfollows: DEFAULT_TIME_BETWEEN_UNFOLLOWS,
     timeToWaitAfterFiveUnfollows: DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS,
   });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-iu-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const showToast = (text: string, style: 'success' | 'error' | 'warning' | 'info' = 'info') => {
     setToast({ show: true, text, style });
@@ -108,24 +152,75 @@ function App() {
         showVerified: true,
         showPrivate: true,
         showWithOutProfilePicture: true,
-        showOrganizations: true,
+        showOrganizations: false,
       },
     });
   };
 
-  const onRetryScan = () => {
-    if (state.status !== 'scanning') {
+  const onRescan = () => {
+    if (isActiveProcess) {
       return;
     }
     scanningPausedRef.current = false;
     setScanningPaused(false);
+    const whitelistedResults =
+      state.status === 'scanning' || state.status === 'unfollowing'
+        ? state.whitelistedResults
+        : loadWhitelist();
+
     setScanAttempt(prev => prev + 1);
+
+    if (state.status === 'scanning') {
+      setState({
+        ...state,
+        page: 1,
+        percentage: 0,
+        results: [],
+        selectedResults: [],
+        whitelistedResults,
+        scanError: undefined,
+      });
+      return;
+    }
+
+    if (state.status === 'unfollowing') {
+      setState({
+        status: 'scanning',
+        page: 1,
+        searchTerm: '',
+        currentTab: state.previousTab,
+        percentage: 0,
+        results: [],
+        selectedResults: [],
+        whitelistedResults,
+        filter: state.previousScanFilter,
+      });
+    }
+  };
+
+  const onBackToResults = () => {
+    if (state.status !== 'unfollowing') {
+      return;
+    }
+    const unfollowedLowerIds = new Set(
+      state.unfollowLog
+        .filter(entry => entry.unfollowedSuccessfully)
+        .map(entry => entry.user.id.toLowerCase()),
+    );
+    const updatedResults = state.previousResults.filter(
+      user => !unfollowedLowerIds.has(user.id.toLowerCase()),
+    );
     setState({
-      ...state,
-      percentage: 0,
-      results: [],
+      status: 'scanning',
+      page: 1,
+      searchTerm: '',
+      currentTab: state.previousTab,
+      percentage: 100,
+      results: updatedResults,
+      followersCount: state.followersCount,
+      whitelistedResults: state.whitelistedResults,
       selectedResults: [],
-      scanError: undefined,
+      filter: state.previousScanFilter,
     });
   };
 
@@ -213,6 +308,11 @@ function App() {
         whitelistedResults: updatedWhitelist,
         selectedResults: state.selectedResults.filter(s => !whiteIds.has(s.id.toLowerCase())),
       });
+    } else if (state.status === 'unfollowing') {
+      setState({
+        ...state,
+        whitelistedResults: updatedWhitelist,
+      });
     }
   };
 
@@ -230,9 +330,10 @@ function App() {
   }, [isActiveProcess]);
 
   useEffect(() => {
-    if (state.status !== 'scanning' || scanAttempt === 0) {
+    if (state.status !== 'scanning' || scanAttempt === 0 || executedScanRef.current === scanAttempt) {
       return;
     }
+    executedScanRef.current = scanAttempt;
     const controller = new AbortController();
 
     const scan = async () => {
@@ -358,7 +459,10 @@ function App() {
   }, [state.status]);
 
   let markup: React.JSX.Element;
-  const currentWhitelisted = state.status === 'scanning' ? state.whitelistedResults : loadWhitelist();
+  const currentWhitelisted =
+    state.status === 'scanning' || state.status === 'unfollowing'
+      ? state.whitelistedResults
+      : loadWhitelist();
 
   switch (state.status) {
     case 'initial':
@@ -379,7 +483,7 @@ function App() {
           pauseScan={pauseScan}
           setState={setState}
           scanningPaused={scanningPaused}
-          onRetryScan={onRetryScan}
+          onRetryScan={onRescan}
           onOpenSettings={() => setSettingMenuOpen(true)}
           UserCheckIcon={UserCheckIcon}
           UserUncheckIcon={UserUncheckIcon}
@@ -392,7 +496,8 @@ function App() {
         <Unfollowing
           state={state}
           handleUnfollowFilter={handleUnfollowFilter}
-          onReturnToStart={() => setState({ status: 'initial' })}
+          onBackToResults={onBackToResults}
+          onRescan={onRescan}
         />
       );
       break;
@@ -402,14 +507,17 @@ function App() {
   }
 
   return (
-    <main id='main' role='main' className='iu'>
+    <main id='main' role='main' className='iu' data-theme={theme}>
       <div className='overlay'>
         <Toolbar
           state={state}
           setState={setState}
           isActiveProcess={isActiveProcess}
           toggleAllUsers={toggleAllUsers}
+          onRescan={onRescan}
           onOpenSettings={() => setSettingMenuOpen(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onNotify={showToast}
         />
 
@@ -439,6 +547,7 @@ function App() {
 }
 
 if (location.hostname === GITHUB_HOSTNAME) {
+  document.documentElement.setAttribute('data-iu-theme', INITIAL_DETECTED_THEME);
   document.title = 'GitHub Unfollowers';
   document.body.innerHTML = '';
   // eslint-disable-next-line react/no-deprecated
