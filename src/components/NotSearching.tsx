@@ -3,11 +3,10 @@ import { Logo } from './icons/Logo';
 
 interface NotSearchingProps {
   onScan?: () => void;
-  onOpenSettings?: () => void;
   whitelistedCount?: number;
 }
 
-export const NotSearching = ({ onScan, onOpenSettings, whitelistedCount = 0 }: NotSearchingProps) => (
+export const NotSearching = ({ onScan, whitelistedCount = 0 }: NotSearchingProps) => (
   <section className='iu-launch'>
     <div className='iu-launch-card'>
       <div className='iu-launch-head'>
@@ -29,11 +28,6 @@ export const NotSearching = ({ onScan, onOpenSettings, whitelistedCount = 0 }: N
         <button type='button' className='iu-btn iu-btn--primary iu-btn--lg' onClick={onScan}>
           Start scan
         </button>
-        {onOpenSettings && (
-          <button type='button' className='iu-btn iu-btn--secondary iu-btn--lg' onClick={onOpenSettings}>
-            Settings &amp; whitelist
-          </button>
-        )}
       </div>
 
       <div className='iu-launch-footer'>

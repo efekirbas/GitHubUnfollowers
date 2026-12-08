@@ -16,7 +16,6 @@ import {
 } from './constants/constants';
 import {
   assertUnreachable,
-  getCurrentPageUnfollowers,
   getUsersForDisplay,
 } from './utils/utils';
 import { scanGithubNetwork, unfollowGithubUser } from './utils/github';
@@ -205,32 +204,6 @@ function App() {
     }
   };
 
-  const toggleCurrentePageUsers = (e: ChangeEvent<HTMLInputElement>) => {
-    if (state.status !== 'scanning') {
-      return;
-    }
-    if (e.currentTarget.checked) {
-      setState({
-        ...state,
-        selectedResults: getCurrentPageUnfollowers(
-          getUsersForDisplay(
-            state.results,
-            state.whitelistedResults,
-            state.currentTab,
-            state.searchTerm,
-            state.filter,
-          ),
-          state.page,
-        ),
-      });
-    } else {
-      setState({
-        ...state,
-        selectedResults: [],
-      });
-    }
-  };
-
   const onWhitelistUpdate = (updatedWhitelist: readonly UserNode[]) => {
     saveWhitelist(updatedWhitelist);
     if (state.status === 'scanning') {
@@ -392,7 +365,6 @@ function App() {
       markup = (
         <NotSearching
           onScan={onScan}
-          onOpenSettings={() => setSettingMenuOpen(true)}
           whitelistedCount={currentWhitelisted.length}
         />
       );
@@ -437,7 +409,6 @@ function App() {
           setState={setState}
           isActiveProcess={isActiveProcess}
           toggleAllUsers={toggleAllUsers}
-          toggleCurrentePageUsers={toggleCurrentePageUsers}
           onOpenSettings={() => setSettingMenuOpen(true)}
           onNotify={showToast}
         />

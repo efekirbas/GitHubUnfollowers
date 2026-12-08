@@ -1,6 +1,6 @@
 import React, { ChangeEvent } from 'react';
 import { State } from '../model/state';
-import { assertUnreachable, copyListToClipboard, getCurrentPageUnfollowers, getUsersForDisplay } from '../utils/utils';
+import { assertUnreachable, copyListToClipboard, getUsersForDisplay } from '../utils/utils';
 import { SettingIcon } from './icons/SettingIcon';
 import { CloseIcon, CopyIcon, SearchIcon } from './icons/ActionIcons';
 import { Logo } from './icons/Logo';
@@ -10,7 +10,6 @@ interface ToolBarProps {
   state: State;
   setState: (state: State) => void;
   toggleAllUsers: (e: ChangeEvent<HTMLInputElement>) => void;
-  toggleCurrentePageUsers: (e: ChangeEvent<HTMLInputElement>) => void;
   onOpenSettings: () => void;
   onNotify: (text: string, style?: 'success' | 'error' | 'warning' | 'info') => void;
 }
@@ -20,7 +19,6 @@ export const Toolbar = ({
   state,
   setState,
   toggleAllUsers,
-  toggleCurrentePageUsers,
   onOpenSettings,
   onNotify,
 }: ToolBarProps) => {
@@ -35,18 +33,10 @@ export const Toolbar = ({
         )
       : [];
 
-  const pageUsers =
-    state.status === 'scanning' ? getCurrentPageUnfollowers(displayedUsers, state.page) : [];
-
-  const allPageSelected =
-    state.status === 'scanning' &&
-    pageUsers.length > 0 &&
-    pageUsers.every(u => state.selectedResults.some(s => s.id === u.id));
-
   const allDisplayedSelected =
     state.status === 'scanning' &&
     displayedUsers.length > 0 &&
-    state.selectedResults.length === displayedUsers.length;
+    displayedUsers.every(u => state.selectedResults.some(s => s.id === u.id));
 
   const handleBrandClick = () => {
     if (isActiveProcess) {
@@ -151,24 +141,14 @@ export const Toolbar = ({
         <div className='header-actions'>
           {state.status === 'scanning' && (
             <>
-              <label className='select-toggle-label' title='Select all accounts on the current page'>
+              <label className='select-toggle-label' title='Select all filtered accounts'>
                 <input
                   type='checkbox'
-                  disabled={state.percentage < 100}
-                  checked={allPageSelected}
-                  onChange={toggleCurrentePageUsers}
-                />
-                <span>Page</span>
-              </label>
-
-              <label className='select-toggle-label' title='Select all filtered accounts across all pages'>
-                <input
-                  type='checkbox'
-                  disabled={state.percentage < 100}
+                  disabled={state.percentage < 100 || displayedUsers.length === 0}
                   checked={allDisplayedSelected}
                   onChange={toggleAllUsers}
                 />
-                <span>All</span>
+                <span>Select all</span>
               </label>
 
               <button
