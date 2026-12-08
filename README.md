@@ -42,13 +42,10 @@ This version works on github.com and reads your followers/following pages in you
    
    Your whitelist persists between sessions automatically!
 
-    <img src="./assets/settings_whitelist.png" alt="Settings screen" />
-
 10. ✅ Select users to unfollow using the checkboxes
 
 11. ⚙️ Customize script timings via the "Settings" button:
 
-    <img src="./assets/settings.png" alt="Settings screen" />
 
 ## 📱 Mobile Usage
 
