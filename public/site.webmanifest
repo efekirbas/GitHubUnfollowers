@@ -9,10 +9,20 @@
   "theme_color": "#0d1117",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "icon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "favicon-48x48.png?v=2",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png?v=2",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }
