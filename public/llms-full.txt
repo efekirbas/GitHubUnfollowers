@@ -8,6 +8,7 @@
 - **Category**: Developer Utility / Browser Console Script
 - **Live Web Page**: https://efekirbas.github.io/GitHubUnfollowers/
 - **Compiled Script URL**: https://efekirbas.github.io/GitHubUnfollowers/dist/dist.js
+- **OpenGraph Image**: https://efekirbas.github.io/GitHubUnfollowers/og-image.png
 - **Source Code Repository**: https://github.com/efekirbas/GitHubUnfollowers
 - **Author**: Efe Kirbas (https://github.com/efekirbas)
 - **License**: MIT License
@@ -101,6 +102,12 @@ Protected handles stay in your browser under the `localStorage` key `iu_whitelis
 
 ### How does the script avoid GitHub rate limits during batch unfollows?
 Default pacing waits `1,000 ms` between scan pages (pausing `10,000 ms` every five pages) and `4,000 ms` between unfollow requests (pausing `300,000 ms` every five unfollows). You can adjust every interval inside Settings.
+
+### Why might my GitHub profile Following counter differ slightly from the scanned total?
+GitHub's profile counter can include deactivated or suspended accounts that do not render user cards across `/{user}?tab=following` pagination. GitHub Unfollowers accurately tallies every visible user and organization profile returned across paginated HTML pages.
+
+### Why run a Preact console script instead of installing a browser extension?
+Running inside the DevTools Console requires zero persistent browser extension permissions and works immediately across Chromium, Firefox, and Android Eruda Browser without store review delays or external update servers.
 
 ### Can I run GitHub Unfollowers on a mobile browser?
 Standard mobile browsers hide the developer console, so desktop Chromium or Firefox is recommended. On Android, sign in to `github.com` inside Eruda Android Browser, open its built-in console panel, and paste the copied script.

@@ -109,7 +109,7 @@ export const Unfollowing = ({
           </div>
         ) : (
           <div className='status-banner' role='status'>
-            <span className='iu-status-dot' aria-hidden='true' />
+            <span className='iu-status-dot iu-status-dot--live' aria-hidden='true' />
             <span>
               Unfollowing selected accounts ({state.unfollowLog.length} / {state.selectedResults.length})
             </span>

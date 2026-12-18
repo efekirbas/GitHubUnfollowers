@@ -1,4 +1,5 @@
 import React from 'react';
+import { GitHubBrandIcon } from './icons/ActionIcons';
 import { Logo } from './icons/Logo';
 
 interface NotSearchingProps {
@@ -10,9 +11,10 @@ export const NotSearching = ({ onScan, whitelistedCount = 0 }: NotSearchingProps
   <section className='iu-launch'>
     <div className='iu-launch-card'>
       <div className='iu-launch-head'>
-        <Logo size={40} />
+        <Logo size={42} />
         <div className='iu-launch-meta'>
           <span className='iu-mono-pill'>
+            <GitHubBrandIcon size={12} />
             <span className='iu-status-dot' aria-hidden='true' />
             github.com session active
           </span>

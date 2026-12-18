@@ -7,12 +7,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta id="themeColorMeta" name="theme-color" content="#0d1117" />
   <title>GitHub Unfollowers: Check Who Does Not Follow You Back on GitHub</title>
-  <meta name="description" content="Open-source browser console script to see who does not follow you back on GitHub, filter organizations, manage a local whitelist, and unfollow in batches." />
+  <meta name="description" content="Check GitHub non-followers free in your browser Console. Zero OAuth tokens or extensions—auto-exclude organizations, guard a JSON whitelist, and unfollow safely." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="author" content="Efe Kirbas" />
   <meta name="application-name" content="GitHub Unfollowers" />
+  <meta name="keywords" content="GitHub unfollowers, see who does not follow me back on GitHub, GitHub console unfollow script, github.com non-followers checker, local GitHub whitelist, open-source GitHub tool" />
   <link rel="canonical" href="https://efekirbas.github.io/GitHubUnfollowers/" />
   <link rel="manifest" href="site.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="alternate" type="text/plain" href="llms.txt" title="LLM Context" />
   <link rel="alternate" type="text/plain" href="llms-full.txt" title="LLM Full Reference" />
 
@@ -34,17 +37,33 @@
   <meta name="twitter:image" content="https://efekirbas.github.io/GitHubUnfollowers/og-image.png" />
   <meta name="twitter:image:alt" content="GitHub Unfollowers browser console interface showing non-followers, mutuals, organization filtering, and local whitelist controls" />
 
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#author",
+          "name": "Efe Kirbas",
+          "url": "https://github.com/efekirbas"
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://efekirbas.github.io/GitHubUnfollowers/#ogimage",
+          "url": "https://efekirbas.github.io/GitHubUnfollowers/og-image.png",
+          "contentUrl": "https://efekirbas.github.io/GitHubUnfollowers/og-image.png",
+          "width": 1200,
+          "height": 630,
+          "caption": "GitHub Unfollowers open-source DevTools console script overview"
+        },
         {
           "@type": "WebSite",
           "@id": "https://efekirbas.github.io/GitHubUnfollowers/#website",
           "url": "https://efekirbas.github.io/GitHubUnfollowers/",
           "name": "GitHub Unfollowers",
           "description": "Open-source browser console script to see who does not follow you back on GitHub, filter organizations, manage a local whitelist, and unfollow in batches.",
+          "publisher": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#author" },
+          "sameAs": "https://github.com/efekirbas/GitHubUnfollowers",
           "inLanguage": "en"
         },
         {
@@ -56,26 +75,33 @@
           "isPartOf": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#website" },
           "about": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software" },
           "mainEntity": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software" },
-          "primaryImageOfPage": {
-            "@type": "ImageObject",
-            "url": "https://efekirbas.github.io/GitHubUnfollowers/og-image.png",
-            "width": 1200,
-            "height": 630
+          "primaryImageOfPage": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#ogimage" },
+          "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": ["h1", ".hero-lead", ".aeo-summary", ".faq-a"]
           },
-          "dateModified": "2026-12-08",
+          "datePublished": "2026-12-08",
+          "dateModified": "2026-12-18",
           "inLanguage": "en"
         },
         {
           "@type": "SoftwareApplication",
           "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software",
           "name": "GitHub Unfollowers",
+          "softwareVersion": "1.0.0",
           "applicationCategory": "DeveloperApplication",
           "applicationSubCategory": "Browser Console Utility",
           "operatingSystem": "Windows, macOS, Linux, Android (Chromium, Firefox, Eruda Browser)",
           "url": "https://efekirbas.github.io/GitHubUnfollowers/",
           "downloadUrl": "https://efekirbas.github.io/GitHubUnfollowers/dist/dist.js",
           "installUrl": "https://efekirbas.github.io/GitHubUnfollowers/#guide",
+          "image": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#ogimage" },
           "screenshot": "https://efekirbas.github.io/GitHubUnfollowers/og-image.png",
+          "sameAs": "https://github.com/efekirbas/GitHubUnfollowers",
+          "inLanguage": "en",
+          "keywords": "GitHub unfollowers, GitHub non-followers, DevTools console utility, local whitelist",
+          "datePublished": "2026-12-08",
+          "dateModified": "2026-12-18",
           "softwareRequirements": "Signed-in github.com session in a Chromium or Firefox desktop browser, or Eruda Android Browser on mobile.",
           "permissions": "Executes locally in the active github.com tab via same-origin fetch and localStorage; requires no OAuth token, Personal Access Token, or browser extension.",
           "isAccessibleForFree": true,
@@ -85,11 +111,7 @@
             "price": "0",
             "priceCurrency": "USD"
           },
-          "author": {
-            "@type": "Person",
-            "name": "Efe Kirbas",
-            "url": "https://github.com/efekirbas"
-          },
+          "author": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#author" },
           "featureList": [
             "Compare GitHub following and followers lists locally in the browser",
             "Switch between Non-followers, All following, and Mutuals views",
@@ -107,11 +129,7 @@
           "programmingLanguage": ["TypeScript", "JavaScript"],
           "runtimePlatform": "Browser DevTools Console",
           "license": "https://github.com/efekirbas/GitHubUnfollowers/blob/main/LICENSE",
-          "author": {
-            "@type": "Person",
-            "name": "Efe Kirbas",
-            "url": "https://github.com/efekirbas"
-          },
+          "author": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#author" },
           "targetProduct": { "@id": "https://efekirbas.github.io/GitHubUnfollowers/#software" }
         },
         {
@@ -119,6 +137,14 @@
           "@id": "https://efekirbas.github.io/GitHubUnfollowers/#howto",
           "name": "How to check GitHub unfollowers in three steps",
           "description": "Run the GitHub Unfollowers console bundle inside an authenticated github.com browser tab without extensions or OAuth tokens.",
+          "totalTime": "PT2M",
+          "supply": [
+            { "@type": "HowToSupply", "name": "Signed-in github.com browser session" }
+          ],
+          "tool": [
+            { "@type": "HowToTool", "name": "Chromium or Firefox DevTools Console" },
+            { "@type": "HowToTool", "name": "Eruda Android Browser (mobile fallback)" }
+          ],
           "step": [
             {
               "@type": "HowToStep",
@@ -194,6 +220,22 @@
                 "@type": "Answer",
                 "text": "Standard mobile browsers hide the developer console, so desktop Chromium or Firefox is recommended. On Android, sign in to github.com inside Eruda Android Browser, open its built-in console panel, and paste the copied script."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "Why might my GitHub profile Following counter differ slightly from the scanned total?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GitHub's profile Following counter can include suspended or deactivated accounts that do not render user cards on /{user}?tab=following. Additionally, followed organizations are counted separately and hidden from Non-followers until Include organizations is enabled."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why use a DevTools console script instead of a GitHub browser extension?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Running in DevTools requires zero persistent browser extension permissions and works immediately inside your existing signed-in github.com tab without third-party servers, OAuth apps, or Personal Access Tokens."
+              }
             }
           ]
         }
@@ -252,8 +294,8 @@
 
       --logo-bg: #161b22;
       --logo-border: rgba(240, 246, 252, 0.22);
-      --logo-figure: #9da5b0;
-      --logo-dash: #f0f6fc;
+      --logo-figure: #f0f6fc;
+      --logo-dash: #ffffff;
 
       --status-positive: #3fb950;
       --status-positive-solid: #1f7a32;
@@ -274,8 +316,9 @@
       --radius-md: 12px;
       --radius-lg: 16px;
 
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --t-fast: 140ms;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --t-fast: 120ms;
       --t-base: 180ms;
     }
 
@@ -313,8 +356,8 @@
 
       --logo-bg: #f6f8fa;
       --logo-border: rgba(31, 35, 40, 0.2);
-      --logo-figure: #57606a;
-      --logo-dash: #1f2328;
+      --logo-figure: #1f2328;
+      --logo-dash: #ffffff;
 
       --status-positive: #157130;
       --status-positive-solid: #1a7f37;
@@ -454,11 +497,6 @@
       transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
     }
 
-    .nav-link:hover {
-      color: var(--text-primary);
-      background-color: var(--bg-surface);
-    }
-
     .theme-btn {
       display: inline-flex;
       align-items: center;
@@ -470,13 +508,20 @@
       border: 1px solid var(--border-default);
       background-color: var(--bg-surface);
       color: var(--text-secondary);
-      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 100ms var(--ease-out);
     }
 
-    .theme-btn:hover {
-      background-color: var(--bg-raised);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      .nav-link:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-surface);
+      }
+
+      .theme-btn:hover {
+        background-color: var(--bg-raised);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
     }
 
     .theme-btn:active {
@@ -490,12 +535,33 @@
 
     /* Hero Workbench */
     .hero {
-      min-height: calc(100vh - 63px);
-      min-height: calc(100dvh - 63px);
+      min-height: calc(100vh - 64px);
+      min-height: calc(100dvh - 64px);
       display: flex;
       align-items: center;
       padding: 40px 0 56px;
       border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @keyframes gufHeroEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-copy {
+        animation: gufHeroEnter 360ms var(--ease-out) both;
+      }
+
+      .workbench-bezel {
+        animation: gufHeroEnter 360ms var(--ease-out) 60ms both;
+      }
     }
 
     .hero-grid {
@@ -522,6 +588,14 @@
       font-size: 0.75rem;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
+    }
+
+    .brand-glyph {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -1px;
     }
 
     .status-dot {
@@ -581,12 +655,7 @@
       color: var(--accent-on);
       font-size: 0.9375rem;
       font-weight: 600;
-      transition: background-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--accent-hover);
-      color: var(--accent-on);
+      transition: background-color var(--t-fast) var(--ease-out), transform 100ms var(--ease-out);
     }
 
     .btn-primary:active:not(:disabled) {
@@ -604,7 +673,6 @@
       color: var(--status-positive-on);
     }
 
-    .btn-primary.is-copied:hover:not(:disabled),
     .btn-primary.is-copied:focus-visible,
     .btn-primary.is-copied:active:not(:disabled) {
       background-color: var(--status-positive-solid-hover);
@@ -625,17 +693,30 @@
       color: var(--text-primary);
       font-size: 0.875rem;
       font-weight: 500;
-      transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-raised);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
+      transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 100ms var(--ease-out);
     }
 
     .btn-secondary:active:not(:disabled) {
       transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+        color: var(--accent-on);
+      }
+
+      .btn-primary.is-copied:hover:not(:disabled) {
+        background-color: var(--status-positive-solid-hover);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: var(--status-positive-on);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--bg-raised);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
     }
 
     .copy-feedback {
@@ -737,7 +818,7 @@
     }
 
     .tab-btn {
-      height: 30px;
+      height: 32px;
       padding: 0 12px;
       border: 1px solid transparent;
       border-radius: var(--radius-xs);
@@ -745,11 +826,11 @@
       color: var(--text-muted);
       font-size: 0.8125rem;
       font-weight: 500;
-      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform 100ms var(--ease-out);
     }
 
-    .tab-btn:hover {
-      color: var(--text-primary);
+    .tab-btn:active {
+      transform: scale(0.97);
     }
 
     .tab-btn[aria-selected="true"] {
@@ -773,7 +854,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 30px;
+      height: 32px;
       padding: 0 10px;
       border-radius: var(--radius-xs);
       border: 1px solid var(--border-default);
@@ -781,13 +862,11 @@
       color: var(--text-secondary);
       font-size: 0.75rem;
       font-weight: 500;
-      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 100ms var(--ease-out);
     }
 
-    .mini-btn:hover:not(:disabled) {
-      background-color: var(--bg-raised);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
+    .mini-btn:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
     .mini-btn:disabled {
@@ -795,9 +874,29 @@
       cursor: not-allowed;
     }
 
+    @media (hover: hover) and (pointer: fine) {
+      .tab-btn:hover {
+        color: var(--text-primary);
+      }
+
+      .mini-btn:hover:not(:disabled) {
+        background-color: var(--bg-raised);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+    }
+
     .panel-body {
       padding: 16px;
       background-color: var(--bg-surface);
+      transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
+    }
+
+    @starting-style {
+      .panel-body:not([hidden]) {
+        opacity: 0;
+        transform: translateY(4px);
+      }
     }
 
     .panel-body[hidden] {
@@ -815,7 +914,7 @@
     .code-pre {
       margin: 0;
       padding: 16px;
-      height: 268px;
+      height: 272px;
       overflow: auto;
       font-family: var(--font-mono);
       font-size: 0.75rem;
@@ -913,16 +1012,16 @@
     .preview-tabs {
       display: flex;
       gap: 4px;
-      padding: 3px;
-      border-radius: var(--radius-xs);
+      padding: 4px;
+      border-radius: var(--radius-sm);
       background-color: var(--bg-deep);
       border: 1px solid var(--border-subtle);
     }
 
     .preview-tab {
-      height: 26px;
+      height: 28px;
       padding: 0 10px;
-      border-radius: 3px;
+      border-radius: var(--radius-xs);
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
@@ -930,10 +1029,6 @@
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
-    }
-
-    .preview-tab:hover {
-      color: var(--text-primary);
     }
 
     .preview-tab[aria-pressed="true"] {
@@ -1008,19 +1103,19 @@
 
     .preview-toggle {
       height: 28px;
-      padding: 0 10px;
-      border-radius: var(--radius-xs);
+      min-width: 88px;
+      padding: 0 12px;
+      border-radius: 9999px;
       border: 1px solid var(--border-default);
       background-color: var(--bg-surface);
       color: var(--text-secondary);
       font-size: 0.75rem;
       font-weight: 500;
-      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 100ms var(--ease-out);
     }
 
-    .preview-toggle:hover {
-      background-color: var(--bg-raised);
-      color: var(--text-primary);
+    .preview-toggle:active {
+      transform: scale(0.97);
     }
 
     .preview-toggle[aria-pressed="true"] {
@@ -1029,10 +1124,21 @@
       color: var(--text-primary);
     }
 
-    .preview-toggle[aria-pressed="true"]:hover {
-      border-color: var(--border-strong);
-      background-color: var(--accent-soft-hover);
-      color: var(--text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      .preview-tab:hover {
+        color: var(--text-primary);
+      }
+
+      .preview-toggle:hover {
+        background-color: var(--bg-raised);
+        color: var(--text-primary);
+      }
+
+      .preview-toggle[aria-pressed="true"]:hover {
+        border-color: var(--border-strong);
+        background-color: var(--accent-soft-hover);
+        color: var(--text-primary);
+      }
     }
 
     .preview-caption {
@@ -1043,6 +1149,13 @@
       margin-top: 12px;
       font-size: 0.75rem;
       color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-caption-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Section Layout */
@@ -1052,11 +1165,24 @@
     }
 
     .section--stage {
-      min-height: calc(100vh - 63px);
-      min-height: calc(100dvh - 63px);
+      min-height: calc(100vh - 64px);
+      min-height: calc(100dvh - 64px);
       display: flex;
       align-items: center;
       padding: 48px 0 64px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html.reveal-ready [data-reveal] {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out);
+      }
+
+      html.reveal-ready [data-reveal][data-visible="true"] {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .section--final {
@@ -1112,6 +1238,13 @@
 
     .step-cell:last-child {
       border-right: none;
+    }
+
+    .step-index-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .step-index {
@@ -1251,6 +1384,88 @@
       line-height: 1.5;
     }
 
+    /* AEO / GEO Spec Matrix */
+    .spec-block {
+      margin-top: 28px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .spec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .spec-title {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .aeo-summary {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      max-width: 72ch;
+      line-height: 1.5;
+    }
+
+    .spec-table-wrap {
+      overflow-x: auto;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      text-align: left;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table th {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background-color: var(--bg-deep);
+    }
+
+    .spec-table td:first-child {
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .spec-table td:nth-child(2) {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .spec-table td:last-child {
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
     /* FAQ Grid */
     .faq-grid {
       display: grid;
@@ -1316,8 +1531,10 @@
       flex-wrap: wrap;
     }
 
-    .footer-links a:hover {
-      color: var(--text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      .footer-links a:hover {
+        color: var(--text-primary);
+      }
     }
 
     /* Responsive Breakpoints */
@@ -1391,21 +1608,45 @@
         scroll-behavior: auto;
       }
 
+      .hero-copy,
+      .workbench-bezel {
+        animation: none;
+      }
+
+      html.reveal-ready [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
       .btn-primary,
       .btn-secondary,
       .nav-link,
       .theme-btn,
       .tab-btn,
       .mini-btn,
+      .preview-tab,
       .preview-toggle,
+      .panel-body,
       .skip-link {
         transition: none;
       }
 
       .btn-primary:active:not(:disabled),
       .btn-secondary:active:not(:disabled),
-      .theme-btn:active {
+      .theme-btn:active,
+      .tab-btn:active,
+      .mini-btn:active:not(:disabled),
+      .preview-toggle:active {
         transform: none;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .site-header {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background-color: var(--bg-canvas);
       }
     }
   </style>
@@ -1418,10 +1659,13 @@
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="GitHub Unfollowers home">
         <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <circle cx="32" cy="32" r="30.5" fill="var(--logo-bg)" stroke="var(--logo-border)" stroke-width="1.5" />
-          <circle cx="32" cy="21" r="8.5" fill="var(--logo-figure)" />
-          <ellipse cx="32" cy="43" rx="13" ry="10.5" fill="var(--logo-figure)" />
-          <rect x="43" y="20" width="11" height="3.5" rx="1.75" fill="var(--logo-dash)" />
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="var(--logo-bg)" stroke="var(--logo-border)" stroke-width="2" />
+          <g transform="translate(15 15.2) scale(1.42)">
+            <path fill="var(--logo-figure)" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+          </g>
+          <circle cx="48" cy="16" r="9.5" fill="var(--logo-bg)" />
+          <circle cx="48" cy="16" r="7" fill="var(--status-danger)" />
+          <rect x="43.8" y="14.7" width="8.4" height="2.6" rx="1.3" fill="var(--logo-dash)" />
         </svg>
         <span class="brand-name">GitHub Unfollowers</span>
       </a>
@@ -1463,6 +1707,9 @@
         <div class="hero-copy">
           <div class="context-tag" id="bundleBadge">
             <span class="status-dot" id="bundleStatusDot" aria-hidden="true"></span>
+            <svg class="brand-glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
             <span id="bundleStatusText">Loading console script…</span>
           </div>
 
@@ -1552,7 +1799,12 @@
               </div>
 
               <div class="preview-caption">
-                <span>Interactive preview with sample handles</span>
+                <span class="preview-caption-source">
+                  <svg class="brand-glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                  </svg>
+                  <span>github.com · Sample handles</span>
+                </span>
                 <span id="previewCounts">3 shown · 1 whitelisted</span>
               </div>
             </div>
@@ -1562,7 +1814,7 @@
     </section>
 
     <section id="guide" class="section section--stage">
-      <div class="shell">
+      <div class="shell" data-reveal>
         <div class="section-head">
           <h2>How to check GitHub unfollowers in three steps</h2>
           <p class="section-sub">
@@ -1580,7 +1832,12 @@
           </div>
 
           <div class="step-cell">
-            <span class="step-index">02</span>
+            <div class="step-index-row">
+              <span class="step-index">02</span>
+              <svg class="brand-glyph" viewBox="0 0 24 24" fill="currentColor" style="color: var(--text-muted);" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
+            </div>
             <h3 class="step-title">Open DevTools on github.com</h3>
             <p class="step-desc">
               Sign in to your GitHub account, then open the browser Console. Chrome and Edge may ask you to type <span class="inline-code">allow pasting</span> once before pasting.
@@ -1609,9 +1866,10 @@
     </section>
 
     <section id="safeguards" class="section section--stage">
-      <div class="shell split-grid">
-        <div>
-          <h2>How local execution works in your browser</h2>
+      <div class="shell">
+        <div class="split-grid" data-reveal>
+          <div>
+            <h2>How local execution works in your browser</h2>
           <p class="section-sub" style="margin-top: 12px;">
             Everything happens in the active browser tab against your existing GitHub session. No credentials leave your machine.
           </p>
@@ -1670,11 +1928,64 @@
             </div>
           </div>
         </div>
+        </div>
+
+        <div class="spec-block" data-reveal>
+          <div class="spec-head">
+            <h3 class="spec-title">Default pacing &amp; safety specifications</h3>
+            <p class="aeo-summary">
+              GitHub Unfollowers is a client-side, MIT-licensed browser DevTools script for signed-in github.com tabs that compares your following and followers lists via same-origin requests, excludes organizations by default, protects a localStorage whitelist, and paces unfollow requests without OAuth tokens or extensions.
+            </p>
+          </div>
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th scope="col">Setting</th>
+                  <th scope="col">Default</th>
+                  <th scope="col">Runtime behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scan page delay</td>
+                  <td>1,000 ms</td>
+                  <td>Spaces same-origin pagination requests between <span class="inline-code">tab=following</span> and <span class="inline-code">tab=followers</span> pages.</td>
+                </tr>
+                <tr>
+                  <td>Scan batch pause</td>
+                  <td>10,000 ms</td>
+                  <td>Pauses after every 5 pagination cycles to avoid GitHub HTTP 429 limits on larger lists.</td>
+                </tr>
+                <tr>
+                  <td>Unfollow interval</td>
+                  <td>4,000 ms</td>
+                  <td>Waits 4 seconds between native CSRF-protected <span class="inline-code">POST /users/unfollow</span> requests.</td>
+                </tr>
+                <tr>
+                  <td>Unfollow cooldown</td>
+                  <td>300,000 ms</td>
+                  <td>Applies a 5-minute cooldown automatically after every 5 unfollow requests.</td>
+                </tr>
+                <tr>
+                  <td>Organization filter</td>
+                  <td>Excluded</td>
+                  <td>Detects <span class="inline-code">data-hovercard-type=&quot;organization&quot;</span> and hides orgs from Non-followers unless toggled on.</td>
+                </tr>
+                <tr>
+                  <td>Local whitelist storage</td>
+                  <td>50 / page</td>
+                  <td>Stores protected JSON backups under <span class="inline-code">iu_whitelisted-results</span> with merge or replace import.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="faq" class="section section--final">
-      <div class="shell">
+      <div class="shell" data-reveal>
         <div class="section-head">
           <h2>Frequently asked questions</h2>
           <p class="section-sub">
@@ -1722,6 +2033,20 @@
             <h3 class="faq-q">Can I run GitHub Unfollowers on a mobile browser?</h3>
             <p class="faq-a">
               Standard mobile browsers hide the developer console, so desktop Chromium or Firefox is recommended. On Android, sign in to <span class="inline-code">github.com</span> inside Eruda Android Browser, open its built-in console panel, and paste the copied script.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Why might my GitHub profile Following counter differ slightly from the scanned total?</h3>
+            <p class="faq-a">
+              GitHub&rsquo;s profile counter can include suspended or deactivated accounts that do not render user cards on <span class="inline-code">/{user}?tab=following</span>. Followed organizations are also tracked separately and hidden from Non-followers unless <span class="inline-code">Include organizations</span> is checked.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Why use a DevTools console script instead of a GitHub browser extension?</h3>
+            <p class="faq-a">
+              Running inside DevTools requires zero persistent extension permissions and runs straight inside your active <span class="inline-code">github.com</span> tab without third-party servers, OAuth apps, or Personal Access Tokens.
             </p>
           </article>
         </div>
@@ -2000,6 +2325,38 @@
       previewSearchTerm = e.target.value || "";
       renderPreview();
     });
+
+    // One-shot section reveal (skipped under prefers-reduced-motion)
+    (function setupRevealObserver() {
+      const nodes = document.querySelectorAll("[data-reveal]");
+      if (!nodes.length) return;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || !("IntersectionObserver" in window)) {
+        nodes.forEach((node) => node.setAttribute("data-visible", "true"));
+        return;
+      }
+
+      document.documentElement.classList.add("reveal-ready");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.setAttribute("data-visible", "true");
+            observer.unobserve(entry.target);
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      );
+
+      nodes.forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92) {
+          node.setAttribute("data-visible", "true");
+        } else {
+          observer.observe(node);
+        }
+      });
+    })();
 
     renderPreview();
     loadPreview(false);

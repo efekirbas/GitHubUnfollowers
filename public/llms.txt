@@ -6,11 +6,16 @@
 
 - Canonical site: https://efekirbas.github.io/GitHubUnfollowers/
 - Compiled console bundle: https://efekirbas.github.io/GitHubUnfollowers/dist/dist.js
+- Social card image: https://efekirbas.github.io/GitHubUnfollowers/og-image.png
 - Source repository: https://github.com/efekirbas/GitHubUnfollowers
 - License: MIT (https://github.com/efekirbas/GitHubUnfollowers/blob/main/LICENSE)
 - Author: Efe Kirbas (https://github.com/efekirbas)
 - Supported environments: Desktop Chromium and Firefox browsers via DevTools Console; Android via Eruda Android Browser.
 - Privacy and execution model: Executes strictly inside the user's active github.com tab using same-origin fetch requests and browser localStorage. Zero external API servers, proxies, OAuth apps, or telemetry.
+
+## Profile Count & Reliability Notes
+
+- GitHub's profile Following count can include suspended or deactivated ghost accounts that no longer render on `/{user}?tab=following`. GitHub Unfollowers parses every active HTML user card across paginated tabs and highlights followed organizations separately (excluded from Non-followers by default).
 
 ## How to Use
 
